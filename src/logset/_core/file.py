@@ -1,0 +1,126 @@
+"""
+Core logic for setting up a file logger
+----------
+Functions:
+    setup               - Sets up a file log
+    _prepare_handler    - Creates an appropriate handler for the log
+    _isexisting         - True if a handler if a file handler with the same target
+    _existing_format    - Returns a pre-existing logging format, if any
+    _remove_existing    - Removes pre-existing file handlers with the same target
+"""
+
+from __future__ import annotations
+
+from logging import FileHandler
+from logging.handlers import RotatingFileHandler, TimedRotatingFileHandler
+from typing import TYPE_CHECKING
+
+import logset._validate.groups as _validate
+from logset._core import _finalize
+
+if TYPE_CHECKING:
+    from logging import Formatter, Handler, Logger
+    from pathlib import Path
+    from typing import Any
+
+
+def setup(
+    level: int,
+    logger: str | Logger | Any,
+    path: str | Path | Any,
+    format: str | Formatter | None | Any,
+    rotate_bytes: int | None | Any,
+    rotate_when: str | None | Any,
+    rotate_interval: int | Any,
+    backup_count: int | Any,
+    clear_existing: bool | Any,
+    propagate: bool | Any,
+    **handler_kwargs: Any,
+) -> FileHandler | RotatingFileHandler | TimedRotatingFileHandler:
+    "Sets up a file logger"
+
+    # Validate
+    logger, path, format, clear_existing, propagate = _validate.file_base(
+        logger, path, format, clear_existing, propagate
+    )
+    rotate_bytes, rotate_when, rotate_interval, backup_count = _validate.rotation(
+        rotate_bytes, rotate_when, rotate_interval, backup_count
+    )
+
+    # Prepare the appropriate handler
+    handler = _prepare_handler(
+        path, rotate_bytes, rotate_when, rotate_interval, backup_count, handler_kwargs
+    )
+
+    # Get default format as needed
+    if format is None:
+        format = _existing_format(logger, path)
+
+    # Optionally remove any pre-existing handlers with the same target
+    if clear_existing:
+        _remove_existing(logger, path)
+
+    # Finalize logger with the new handler
+    _finalize.logger(logger, level, handler, format, propagate)
+    return handler
+
+
+#####
+# Utilities
+#####
+
+
+def _prepare_handler(
+    path: Path,
+    rotate_bytes: int | None,
+    rotate_when: str | None,
+    rotate_interval: int,
+    backup_count: int,
+    handler_kwargs: dict,
+) -> FileHandler | RotatingFileHandler | TimedRotatingFileHandler:
+    "Creates the appropriate handler for the log file"
+
+    # Prepare the handler type and constructor kwargs
+    if rotate_bytes is not None:
+        Handler = RotatingFileHandler
+        handler_kwargs["maxBytes"] = rotate_bytes
+        handler_kwargs["backupCount"] = backup_count
+    elif rotate_when is not None:
+        Handler = TimedRotatingFileHandler
+        handler_kwargs["when"] = rotate_when
+        handler_kwargs["interval"] = rotate_interval
+        handler_kwargs["backupCount"] = backup_count
+    else:
+        Handler = FileHandler
+
+    # Attempt to create the handler, informative error if failed
+    try:
+        return Handler(path, **handler_kwargs)
+    except Exception as error:
+        raise ValueError(
+            f"Failed to create a {Handler.__name__} using the given kwargs. "
+            "Check that the **handler_kwargs are all valid"
+        ) from error
+
+
+def _isexisting(handler: Handler, path: Path) -> bool:
+    "True if a handler is a file handler with the same target"
+
+    types = (FileHandler, RotatingFileHandler, TimedRotatingFileHandler)
+    return isinstance(handler, types) and handler.baseFilename == str(path)
+
+
+def _existing_format(logger: Logger, path: Path) -> Formatter | None:
+    "Returns the format of a pre-existing handler, if any"
+
+    for handler in logger.handlers:
+        if _isexisting(handler, path) and handler.formatter is not None:
+            return handler.formatter
+
+
+def _remove_existing(logger: Logger, path: Path) -> None:
+    "Removes any pre-existing file handlers with the same target"
+
+    remove = [handler for handler in logger.handlers if _isexisting(handler, path)]
+    for handler in remove:
+        logger.removeHandler(handler)
