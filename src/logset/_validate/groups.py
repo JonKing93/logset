@@ -38,6 +38,8 @@ def file_base(
     logger: str | Logger | Any,
     path: str | Path | Any,
     format: str | Formatter | None | Any,
+    make_parents: bool | Any,
+    delay: bool | Any,
     clear_existing: bool | Any,
     propagate: bool | Any,
 ) -> tuple[Logger, Path, Formatter, bool, bool]:
@@ -47,7 +49,9 @@ def file_base(
     logger, format, clear_existing, propagate = base(
         logger, format, clear_existing, propagate
     )
-    return logger, path, format, clear_existing, propagate
+    make_parents = _validate.make_parents(make_parents)
+    delay = _validate.delay(delay)
+    return logger, path, format, make_parents, delay, clear_existing, propagate
 
 
 def rotation(

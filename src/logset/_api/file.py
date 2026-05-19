@@ -32,6 +32,8 @@ def debug(
     rotate_when: str | None = None,
     rotate_interval: int = 1,
     backup_count: int = 1,
+    make_parents: bool = False,
+    delay: bool = False,
     clear_existing: bool = True,
     propagate: bool = False,
     **handler_kwargs: Any,
@@ -74,6 +76,16 @@ def debug(
     of rotating file log, use `backup_count` to specify the number of backup file logs
     that should be saved after rotation.
 
+    debug(..., *, make_parents=True)
+    debug(..., *, delay=True)
+    Options for creating the log file. By default, raises a FileNotFoundError if the
+    log file parent folder does not exist. Set `make_parents=True` to create the parent
+    folder as needed.
+
+    Use `delay` to control when the log file is created. By default, creates the log
+    file immediately. Set `delay = True` to defer log file creation until the first
+    message is emitted.
+
     debug(..., *, clear_existing=False)
     debug(..., *, propagate=True)
     Advanced options that can lead to "double-logging" bugs. Set `clear_existing=False`
@@ -99,6 +111,10 @@ def debug(
         rotate_interval: The length of the interval for timed rotation. Defaults to 1
         backup_count: The number of backup log files that should be preserved.
             Defaults to 1
+        make_parents: True to create any parent folders needed to hold the log file.
+            False (default) to not create parent folders.
+        delay: True to delay creating the log file until the first message is emitted.
+            False (default) to create the log file immediately.
         clear_existing: True (default) to remove any pre-existing handlers that target
             the same file. False to disable this behavior.
         propagate: True to allow this logger's events to propagate to ancestor loggers.
@@ -119,6 +135,8 @@ def debug(
         rotate_when,
         rotate_interval,
         backup_count,
+        make_parents,
+        delay,
         clear_existing,
         propagate,
         **handler_kwargs,
@@ -134,6 +152,8 @@ def info(
     rotate_when: str | None = None,
     rotate_interval: int = 1,
     backup_count: int = 1,
+    make_parents: bool = False,
+    delay: bool = False,
     clear_existing: bool = True,
     propagate: bool = False,
     **handler_kwargs: Any,
@@ -176,6 +196,16 @@ def info(
     of rotating file log, use `backup_count` to specify the number of backup file logs
     that should be saved after rotation.
 
+    info(..., *, make_parents=True)
+    info(..., *, delay=True)
+    Options for creating the log file. By default, raises a FileNotFoundError if the
+    log file parent folder does not exist. Set `make_parents=True` to create the parent
+    folder as needed.
+
+    Use `delay` to control when the log file is created. By default, creates the log
+    file immediately. Set `delay = True` to defer log file creation until the first
+    message is emitted.
+
     info(..., *, clear_existing=False)
     info(..., *, propagate=True)
     Advanced options that can lead to "double-logging" bugs. Set `clear_existing=False`
@@ -201,6 +231,10 @@ def info(
         rotate_interval: The length of the interval for timed rotation. Defaults to 1
         backup_count: The number of backup log files that should be preserved.
             Defaults to 1
+        make_parents: True to create any parent folders needed to hold the log file.
+            False (default) to not create parent folders.
+        delay: True to delay creating the log file until the first message is emitted.
+            False (default) to create the log file immediately.
         clear_existing: True (default) to remove any pre-existing handlers that target
             the same file. False to disable this behavior.
         propagate: True to allow this logger's events to propagate to ancestor loggers.
@@ -221,6 +255,8 @@ def info(
         rotate_when,
         rotate_interval,
         backup_count,
+        make_parents,
+        delay,
         clear_existing,
         propagate,
         **handler_kwargs,
@@ -236,6 +272,8 @@ def warning(
     rotate_when: str | None = None,
     rotate_interval: int = 1,
     backup_count: int = 1,
+    make_parents: bool = False,
+    delay: bool = False,
     clear_existing: bool = True,
     propagate: bool = False,
     **handler_kwargs: Any,
@@ -278,6 +316,16 @@ def warning(
     of rotating file log, use `backup_count` to specify the number of backup file logs
     that should be saved after rotation.
 
+    warning(..., *, make_parents=True)
+    warning(..., *, delay=True)
+    Options for creating the log file. By default, raises a FileNotFoundError if the
+    log file parent folder does not exist. Set `make_parents=True` to create the parent
+    folder as needed.
+
+    Use `delay` to control when the log file is created. By default, creates the log
+    file immediately. Set `delay = True` to defer log file creation until the first
+    message is emitted.
+
     warning(..., *, clear_existing=False)
     warning(..., *, propagate=True)
     Advanced options that can lead to "double-logging" bugs. Set `clear_existing=False`
@@ -303,6 +351,10 @@ def warning(
         rotate_interval: The length of the interval for timed rotation. Defaults to 1
         backup_count: The number of backup log files that should be preserved.
             Defaults to 1
+        make_parents: True to create any parent folders needed to hold the log file.
+            False (default) to not create parent folders.
+        delay: True to delay creating the log file until the first message is emitted.
+            False (default) to create the log file immediately.
         clear_existing: True (default) to remove any pre-existing handlers that target
             the same file. False to disable this behavior.
         propagate: True to allow this logger's events to propagate to ancestor loggers.
@@ -323,6 +375,8 @@ def warning(
         rotate_when,
         rotate_interval,
         backup_count,
+        make_parents,
+        delay,
         clear_existing,
         propagate,
         **handler_kwargs,
@@ -338,6 +392,8 @@ def error(
     rotate_when: str | None = None,
     rotate_interval: int = 1,
     backup_count: int = 1,
+    make_parents: bool = False,
+    delay: bool = False,
     clear_existing: bool = True,
     propagate: bool = False,
     **handler_kwargs: Any,
@@ -380,6 +436,16 @@ def error(
     of rotating file log, use `backup_count` to specify the number of backup file logs
     that should be saved after rotation.
 
+    error(..., *, make_parents=True)
+    error(..., *, delay=True)
+    Options for creating the log file. By default, raises a FileNotFoundError if the
+    log file parent folder does not exist. Set `make_parents=True` to create the parent
+    folder as needed.
+
+    Use `delay` to control when the log file is created. By default, creates the log
+    file immediately. Set `delay = True` to defer log file creation until the first
+    message is emitted.
+
     error(..., *, clear_existing=False)
     error(..., *, propagate=True)
     Advanced options that can lead to "double-logging" bugs. Set `clear_existing=False`
@@ -405,6 +471,10 @@ def error(
         rotate_interval: The length of the interval for timed rotation. Defaults to 1
         backup_count: The number of backup log files that should be preserved.
             Defaults to 1
+        make_parents: True to create any parent folders needed to hold the log file.
+            False (default) to not create parent folders.
+        delay: True to delay creating the log file until the first message is emitted.
+            False (default) to create the log file immediately.
         clear_existing: True (default) to remove any pre-existing handlers that target
             the same file. False to disable this behavior.
         propagate: True to allow this logger's events to propagate to ancestor loggers.
@@ -425,6 +495,8 @@ def error(
         rotate_when,
         rotate_interval,
         backup_count,
+        make_parents,
+        delay,
         clear_existing,
         propagate,
         **handler_kwargs,
@@ -440,6 +512,8 @@ def critical(
     rotate_when: str | None = None,
     rotate_interval: int = 1,
     backup_count: int = 1,
+    make_parents: bool = False,
+    delay: bool = False,
     clear_existing: bool = True,
     propagate: bool = False,
     **handler_kwargs: Any,
@@ -482,6 +556,16 @@ def critical(
     of rotating file log, use `backup_count` to specify the number of backup file logs
     that should be saved after rotation.
 
+    critical(..., *, make_parents=True)
+    critical(..., *, delay=True)
+    Options for creating the log file. By default, raises a FileNotFoundError if the
+    log file parent folder does not exist. Set `make_parents=True` to create the parent
+    folder as needed.
+
+    Use `delay` to control when the log file is created. By default, creates the log
+    file immediately. Set `delay = True` to defer log file creation until the first
+    message is emitted.
+
     critical(..., *, clear_existing=False)
     critical(..., *, propagate=True)
     Advanced options that can lead to "double-logging" bugs. Set `clear_existing=False`
@@ -507,6 +591,10 @@ def critical(
         rotate_interval: The length of the interval for timed rotation. Defaults to 1
         backup_count: The number of backup log files that should be preserved.
             Defaults to 1
+        make_parents: True to create any parent folders needed to hold the log file.
+            False (default) to not create parent folders.
+        delay: True to delay creating the log file until the first message is emitted.
+            False (default) to create the log file immediately.
         clear_existing: True (default) to remove any pre-existing handlers that target
             the same file. False to disable this behavior.
         propagate: True to allow this logger's events to propagate to ancestor loggers.
@@ -527,6 +615,8 @@ def critical(
         rotate_when,
         rotate_interval,
         backup_count,
+        make_parents,
+        delay,
         clear_existing,
         propagate,
         **handler_kwargs,

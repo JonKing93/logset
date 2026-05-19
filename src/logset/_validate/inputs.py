@@ -22,6 +22,10 @@ def clear_existing(clear_existing: bool | Any) -> bool:
     return _validate.boolean(clear_existing, "clear_existing")
 
 
+def delay(delay: bool | Any) -> bool:
+    return _validate.boolean(delay, "delay")
+
+
 def format(format: str | Formatter | None | Any) -> Formatter | None:
     "Checks an input represents a formatter"
 
@@ -56,6 +60,10 @@ def logger(logger: str | Logger | Any) -> Logger:
         return getLogger(logger)
     else:
         raise TypeError("`logger` must be a string or logging.Logger object")
+
+
+def make_parents(make_parents: bool | Any) -> bool:
+    return _validate.boolean(make_parents, "make_parents")
 
 
 def path(path: str | Path | Any) -> Path:

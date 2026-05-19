@@ -22,6 +22,11 @@ def log_path(tmp_path):
 
 
 @pytest.fixture
+def nested_log_path(tmp_path):
+    return tmp_path / "test" / "missing" / "parent" / "test.log"
+
+
+@pytest.fixture
 def other_log(tmp_path):
     return tmp_path / "other-file.log"
 

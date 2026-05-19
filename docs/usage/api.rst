@@ -266,7 +266,7 @@ The ``file`` module provides functions for setting up loggers that write logs to
 
 .. _logset.file.debug:
 
-.. py:function:: debug(logger, path, format, *, rotate_bytes=None, rotate_when=None, rotate_interval=1, backup_count=1, clear_existing=True, propagate=False, **handler_kwargs)
+.. py:function:: debug(logger, path, format, *, rotate_bytes=None, rotate_when=None, rotate_interval=1, backup_count=1, make_parents=False, delay=False, clear_existing=True, propagate=False, **handler_kwargs)
 
     Sets up a logger to write to file at the DEBUG level
 
@@ -297,6 +297,17 @@ The ``file`` module provides functions for setting up loggers that write logs to
             debug(..., *, backup_count)
 
         Options for implementing rotating file logs. Setting ``rotate_bytes`` will add a `RotatingFileHandler`_ to the logger (as opposed to a basic FileHandler). The log file will rotate after the file size reaches the indicated number of bytes. Alternatively, use ``rotate_when`` and ``rotate_interval`` to use a `TimedRotatingFileHandler`_, which will rotate the log file on the specified interval. (Refer to the `TimedRotatingFileHandler docs <TimedRotatingFileHandler_>`_ for supported options). For either type of rotating file log, use ``backup_count`` to specify the number of backup file logs that should be saved after rotation.
+
+    .. dropdown:: File Creation
+
+        ::
+
+            debug(..., *, make_parents=True)
+            debug(..., *, delay=True)
+
+        Options for creating the log file. By default, raises a FileNotFoundError if the log file parent folder does not exist. Set ``make_parents=True`` to create the parent folder as needed.
+
+        Use ``delay`` to control when the log file is created. By default, opens/creates the log file immediately. Set ``delay = True`` to defer opening/creating the log file until the first message is emitted.
 
     .. dropdown:: Advanced Options
 
@@ -335,7 +346,7 @@ The ``file`` module provides functions for setting up loggers that write logs to
 
 .. _logset.file.info:
 
-.. py:function:: info(logger, path, format, *, rotate_bytes=None, rotate_when=None, rotate_interval=1, backup_count=1, clear_existing=True, propagate=False, **handler_kwargs)
+.. py:function:: info(logger, path, format, *, rotate_bytes=None, rotate_when=None, rotate_interval=1, backup_count=1, make_parents=False, delay=False, clear_existing=True, propagate=False, **handler_kwargs)
 
     Sets up a logger to write to file at the INFO level
 
@@ -366,6 +377,17 @@ The ``file`` module provides functions for setting up loggers that write logs to
             info(..., *, backup_count)
 
         Options for implementing rotating file logs. Setting ``rotate_bytes`` will add a `RotatingFileHandler`_ to the logger (as opposed to a basic FileHandler). The log file will rotate after the file size reaches the indicated number of bytes. Alternatively, use ``rotate_when`` and ``rotate_interval`` to use a `TimedRotatingFileHandler`_, which will rotate the log file on the specified interval. (Refer to the `TimedRotatingFileHandler docs <TimedRotatingFileHandler_>`_ for supported options). For either type of rotating file log, use ``backup_count`` to specify the number of backup file logs that should be saved after rotation.
+
+    .. dropdown:: File Creation
+
+        ::
+
+            info(..., *, make_parents=True)
+            info(..., *, delay=True)
+
+        Options for creating the log file. By default, raises a FileNotFoundError if the log file parent folder does not exist. Set ``make_parents=True`` to create the parent folder as needed.
+
+        Use ``delay`` to control when the log file is created. By default, opens/creates the log file immediately. Set ``delay = True`` to defer opening/creating the log file until the first message is emitted.
 
     .. dropdown:: Advanced Options
 
@@ -404,7 +426,7 @@ The ``file`` module provides functions for setting up loggers that write logs to
 
 .. _logset.file.warning:
 
-.. py:function:: warning(logger, path, format, *, rotate_bytes=None, rotate_when=None, rotate_interval=1, backup_count=1, clear_existing=True, propagate=False, **handler_kwargs)
+.. py:function:: warning(logger, path, format, *, rotate_bytes=None, rotate_when=None, rotate_interval=1, backup_count=1, make_parents=False, delay=False, clear_existing=True, propagate=False, **handler_kwargs)
 
     Sets up a logger to write to file at the WARNING level
 
@@ -435,6 +457,17 @@ The ``file`` module provides functions for setting up loggers that write logs to
             warning(..., *, backup_count)
 
         Options for implementing rotating file logs. Setting ``rotate_bytes`` will add a `RotatingFileHandler`_ to the logger (as opposed to a basic FileHandler). The log file will rotate after the file size reaches the indicated number of bytes. Alternatively, use ``rotate_when`` and ``rotate_interval`` to use a `TimedRotatingFileHandler`_, which will rotate the log file on the specified interval. (Refer to the `TimedRotatingFileHandler docs <TimedRotatingFileHandler_>`_ for supported options). For either type of rotating file log, use ``backup_count`` to specify the number of backup file logs that should be saved after rotation.
+
+    .. dropdown:: File Creation
+
+        ::
+
+            warning(..., *, make_parents=True)
+            warning(..., *, delay=True)
+
+        Options for creating the log file. By default, raises a FileNotFoundError if the log file parent folder does not exist. Set ``make_parents=True`` to create the parent folder as needed.
+
+        Use ``delay`` to control when the log file is created. By default, opens/creates the log file immediately. Set ``delay = True`` to defer opening/creating the log file until the first message is emitted.
 
     .. dropdown:: Advanced Options
 
@@ -473,7 +506,7 @@ The ``file`` module provides functions for setting up loggers that write logs to
 
 .. _logset.file.error:
 
-.. py:function:: error(logger, path, format, *, rotate_bytes=None, rotate_when=None, rotate_interval=1, backup_count=1, clear_existing=True, propagate=False, **handler_kwargs)
+.. py:function:: error(logger, path, format, *, rotate_bytes=None, rotate_when=None, rotate_interval=1, backup_count=1, make_parents=False, delay=False, clear_existing=True, propagate=False, **handler_kwargs)
 
     Sets up a logger to write to file at the ERROR level
 
@@ -504,6 +537,17 @@ The ``file`` module provides functions for setting up loggers that write logs to
             error(..., *, backup_count)
 
         Options for implementing rotating file logs. Setting ``rotate_bytes`` will add a `RotatingFileHandler`_ to the logger (as opposed to a basic FileHandler). The log file will rotate after the file size reaches the indicated number of bytes. Alternatively, use ``rotate_when`` and ``rotate_interval`` to use a `TimedRotatingFileHandler`_, which will rotate the log file on the specified interval. (Refer to the `TimedRotatingFileHandler docs <TimedRotatingFileHandler_>`_ for supported options). For either type of rotating file log, use ``backup_count`` to specify the number of backup file logs that should be saved after rotation.
+
+    .. dropdown:: File Creation
+
+        ::
+
+            error(..., *, make_parents=True)
+            error(..., *, delay=True)
+
+        Options for creating the log file. By default, raises a FileNotFoundError if the log file parent folder does not exist. Set ``make_parents=True`` to create the parent folder as needed.
+
+        Use ``delay`` to control when the log file is created. By default, opens/creates the log file immediately. Set ``delay = True`` to defer opening/creating the log file until the first message is emitted.
 
     .. dropdown:: Advanced Options
 
@@ -542,7 +586,7 @@ The ``file`` module provides functions for setting up loggers that write logs to
 
 .. _logset.file.critical:
 
-.. py:function:: critical(logger, path, format, *, rotate_bytes=None, rotate_when=None, rotate_interval=1, backup_count=1, clear_existing=True, propagate=False, **handler_kwargs)
+.. py:function:: critical(logger, path, format, *, rotate_bytes=None, rotate_when=None, rotate_interval=1, backup_count=1, make_parents=False, delay=False, clear_existing=True, propagate=False, **handler_kwargs)
 
     Sets up a logger to write to file at the CRITICAL level
 
@@ -574,6 +618,17 @@ The ``file`` module provides functions for setting up loggers that write logs to
 
         Options for implementing rotating file logs. Setting ``rotate_bytes`` will add a `RotatingFileHandler`_ to the logger (as opposed to a basic FileHandler). The log file will rotate after the file size reaches the indicated number of bytes. Alternatively, use ``rotate_when`` and ``rotate_interval`` to use a `TimedRotatingFileHandler`_, which will rotate the log file on the specified interval. (Refer to the `TimedRotatingFileHandler docs <TimedRotatingFileHandler_>`_ for supported options). For either type of rotating file log, use ``backup_count`` to specify the number of backup file logs that should be saved after rotation.
 
+    .. dropdown:: File Creation
+
+        ::
+
+            critical(..., *, make_parents=True)
+            critical(..., *, delay=True)
+
+        Options for creating the log file. By default, raises a FileNotFoundError if the log file parent folder does not exist. Set ``make_parents=True`` to create the parent folder as needed.
+
+        Use ``delay`` to control when the log file is created. By default, opens/creates the log file immediately. Set ``delay = True`` to defer opening/creating the log file until the first message is emitted.
+
     .. dropdown:: Advanced Options
 
         ::
@@ -601,6 +656,8 @@ The ``file`` module provides functions for setting up loggers that write logs to
         * **rotate_when** (*str*) -- The type of interval to use for timed rotation
         * **rotate_interval** (*int*) -- The length of the interval for timed rotation. Defaults to 1
         * **backup_count** (*int*) -- The number of backup log files that should be preserved. Defaults to 1
+        * **make_parents** (*bool*) -- True to create any parent folders needed to hold the log file. False (default) to not create parent folders.
+        * **delay** (*bool*) -- True to delay creating the log file until the first message is emitted. False (default) to create the log file immediately.
         * **clear_existing** (*bool*) -- True (default) to remove any pre-existing handlers that target the same file. False to disable this behavior.
         * **propagate** (*bool*) -- True to allow this logger's events to propagate to ancestor loggers. False (default) to prevent propagation.
         * **\*\*handler_kwargs** (*Any*) -- Additional parameters passed to the constructor of the new `FileHandler`_, `RotatingFileHandler`_, or `TimedRotatingFileHandler`_ object.

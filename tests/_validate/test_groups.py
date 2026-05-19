@@ -37,24 +37,34 @@ class TestBase:
 
 class TestFileBase:
     def test_valid(_):
-        logger, path, format, clear_existing, propagate = _validate.file_base(
-            "test", "test.log", None, True, True
+        logger, path, format, make_parents, delay, clear_existing, propagate = (
+            _validate.file_base("test", "test.log", None, False, False, True, True)
         )
         assert isinstance(logger, Logger)
         assert logger.name == "test"
         assert isinstance(path, Path)
         assert path == Path.cwd() / "test.log"
         assert format is None
+        assert make_parents is False
+        assert delay is False
         assert clear_existing is True
         assert propagate is True
 
     @raises(TypeError, "Could not convert `path` to a resolved pathlib.Path object")
     def test_invalid_path(_):
-        _validate.file_base("test", 5, None, True, True)
+        _validate.file_base("test", 5, None, False, False, True, True)
 
     @raises(TypeError, "`logger` must be a string or logging.Logger object")
     def test_invalid_base(_):
-        _validate.file_base(1, "test.log", None, True, True)
+        _validate.file_base(1, "test.log", None, False, False, True, True)
+
+    @raises(TypeError, "Could not convert `make_parents` to bool")
+    def test_invalid_make_parents(_, fails_bool):
+        _validate.file_base("test", "test.log", None, fails_bool, False, True, True)
+
+    @raises(TypeError, "Could not convert `delay` to bool")
+    def test_invalid_delay(_, fails_bool):
+        _validate.file_base("test", "test.log", None, False, fails_bool, True, True)
 
 
 class TestRotation:

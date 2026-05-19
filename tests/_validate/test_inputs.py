@@ -27,6 +27,16 @@ class TestClearExisting:
         _validate.clear_existing(fails_bool)
 
 
+class TestDelay:
+    def test_valid(_):
+        output = _validate.delay(True)
+        assert output is True
+
+    @raises(TypeError, "Could not convert `delay` to bool")
+    def test_invalid(_, fails_bool):
+        _validate.delay(fails_bool)
+
+
 class TestFormat:
     def test_none(_):
         output = _validate.format(None)
@@ -66,6 +76,16 @@ class TestLogger:
     @raises(TypeError, "`logger` must be a string or logging.Logger object")
     def test_invalid(_):
         _validate.logger(5)
+
+
+class TestMakeParents:
+    def test_valid(_):
+        output = _validate.make_parents(True)
+        assert output is True
+
+    @raises(TypeError, "Could not convert `make_parents` to bool")
+    def test_invalid(_, fails_bool):
+        _validate.make_parents(fails_bool)
 
 
 class TestPath:

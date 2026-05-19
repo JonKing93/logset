@@ -40,6 +40,15 @@ Analogously, if you only want to log ERROR-level messages, you could use::
 
     By default, logset will attempt to prevent a logger from having duplicate targets. As such, when you call a function from :ref:`logset.file`, the function will remove any pre-existing FileHandler, RotatingFileHandler, or TimedRotatingFileHandler objects that target the same file for that logger. You can disable this behavior by setting ``clear_existing = False``.
 
+By default, logset will open/create the log file immediately. Set ``delay = True`` to defer opening/creating the log file until the first log message is emitted::
+
+    logset.file.debug("my-logger", "my-file.log", delay=True)
+
+Also by default, logset will raise an error if the log file's parent folder does not exist. Set ``make_parents = True`` to create parent folders as needed::
+
+    logset.file.debug("my-logger", "my-file.log", make_parents=True)
+
+
 
 Log Format
 ----------

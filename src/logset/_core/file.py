@@ -33,6 +33,8 @@ def setup(
     rotate_when: str | None | Any,
     rotate_interval: int | Any,
     backup_count: int | Any,
+    make_parents: bool | Any,
+    delay: bool | Any,
     clear_existing: bool | Any,
     propagate: bool | Any,
     **handler_kwargs: Any,
@@ -40,16 +42,30 @@ def setup(
     "Sets up a file logger"
 
     # Validate
-    logger, path, format, clear_existing, propagate = _validate.file_base(
-        logger, path, format, clear_existing, propagate
+    logger, path, format, make_parents, delay, clear_existing, propagate = (
+        _validate.file_base(
+            logger, path, format, make_parents, delay, clear_existing, propagate
+        )
     )
     rotate_bytes, rotate_when, rotate_interval, backup_count = _validate.rotation(
         rotate_bytes, rotate_when, rotate_interval, backup_count
     )
 
+    # Validate parent folder existence
+    if path.parent.exists() and not path.parent.is_dir():
+        raise ValueError("The log file parent exists, but is not a directory")
+    elif not path.parent.exists() and not make_parents:
+        raise FileNotFoundError("The log file parent directory does not exist")
+
     # Prepare the appropriate handler
     handler = _prepare_handler(
-        path, rotate_bytes, rotate_when, rotate_interval, backup_count, handler_kwargs
+        path,
+        rotate_bytes,
+        rotate_when,
+        rotate_interval,
+        backup_count,
+        delay,
+        handler_kwargs,
     )
 
     # Get default format as needed
@@ -76,6 +92,7 @@ def _prepare_handler(
     rotate_when: str | None,
     rotate_interval: int,
     backup_count: int,
+    delay: bool,
     handler_kwargs: dict,
 ) -> FileHandler | RotatingFileHandler | TimedRotatingFileHandler:
     "Creates the appropriate handler for the log file"
@@ -93,9 +110,12 @@ def _prepare_handler(
     else:
         Handler = FileHandler
 
+    # Ensure the parent folder exists
+    path.parent.mkdir(parents=True, exist_ok=True)
+
     # Attempt to create the handler, informative error if failed
     try:
-        return Handler(path, **handler_kwargs)
+        return Handler(path, delay=delay, **handler_kwargs)
     except Exception as error:
         raise ValueError(
             f"Failed to create a {Handler.__name__} using the given kwargs. "

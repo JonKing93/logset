@@ -37,6 +37,13 @@ logset.file.info("my-logger", "my-file.log")
 # Also includes functions for the "warning", "error", and "critical" levels
 ```
 
+Control when log files are opened/created:
+
+```python
+logset.file.debug("my-logger", "path/to/some/my-file.log", make_parents=True)
+logset.file.debug("my-logger", "my-file.log", delay=True)
+```
+
 Customize the format of different logs:
 
 ```python

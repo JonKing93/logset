@@ -28,28 +28,52 @@ def logger(base_logger, existing_file_handlers):
 
 class TestPrepareHandler:
     def test_file(_, log_path):
-        output = file._prepare_handler(log_path, None, None, None, 1, {})
+        output = file._prepare_handler(log_path, None, None, None, 1, True, {})
         assert isinstance(output, FileHandler)
         assert output.baseFilename == str(log_path)
 
     def test_rotating(_, log_path):
-        output = file._prepare_handler(log_path, 50000, None, None, 1, {})
+        output = file._prepare_handler(log_path, 50000, None, None, 1, True, {})
         assert isinstance(output, RotatingFileHandler)
         assert output.baseFilename == str(log_path)
         assert output.maxBytes == 50000
         assert output.backupCount == 1
 
     def test_timed(_, log_path):
-        output = file._prepare_handler(log_path, None, "D", 1, 1, {})
+        output = file._prepare_handler(log_path, None, "D", 1, 1, True, {})
         assert isinstance(output, TimedRotatingFileHandler)
         assert output.baseFilename == str(log_path)
         assert output.when == "D"
         assert output.interval == 86400
         assert output.backupCount == 1
 
+    def test_creates_parent(_, nested_log_path):
+        log_path = nested_log_path
+        assert not log_path.parent.exists()
+        output = file._prepare_handler(log_path, None, None, None, 1, False, {})
+        assert isinstance(output, FileHandler)
+        assert output.baseFilename == str(log_path)
+        assert log_path.parent.exists()
+
+    def test_delayed(_, log_path):
+        delay = True
+        assert not log_path.exists()
+        output = file._prepare_handler(log_path, None, None, None, 1, delay, {})
+        assert isinstance(output, FileHandler)
+        assert output.baseFilename == str(log_path)
+        assert not log_path.exists()
+
+    def test_not_delayed(_, log_path):
+        delay = False
+        assert not log_path.exists()
+        output = file._prepare_handler(log_path, None, None, None, 1, delay, {})
+        assert isinstance(output, FileHandler)
+        assert output.baseFilename == str(log_path)
+        assert log_path.exists()
+
     @raises(ValueError, "Failed to create a FileHandler using the given kwargs")
     def test_failed(_, log_path):
-        file._prepare_handler(log_path, None, None, None, None, {"invalid": 123})
+        file._prepare_handler(log_path, None, None, None, None, True, {"invalid": 123})
 
 
 class TestIsExisting:
@@ -104,7 +128,18 @@ class TestSetup:
     def test_file_base(_, base_logger, log_path):
         logger = base_logger("test.logset.core.file.setup.file-base")
         output = file.setup(
-            logging.INFO, logger, log_path, None, None, None, None, None, True, False
+            logging.INFO,
+            logger,
+            log_path,
+            None,
+            None,
+            None,
+            None,
+            None,
+            False,
+            False,
+            True,
+            False,
         )
 
         assert isinstance(output, FileHandler)
@@ -119,7 +154,18 @@ class TestSetup:
     def test_rotating_base(_, base_logger, log_path):
         logger = base_logger("test.logset.core.file.setup.rotating-base")
         output = file.setup(
-            logging.INFO, logger, log_path, None, 50000, None, None, 1, True, False
+            logging.INFO,
+            logger,
+            log_path,
+            None,
+            50000,
+            None,
+            None,
+            1,
+            False,
+            False,
+            True,
+            False,
         )
 
         assert isinstance(output, RotatingFileHandler)
@@ -136,7 +182,18 @@ class TestSetup:
     def test_timed_base(_, base_logger, log_path):
         logger = base_logger("test.logset.core.file.setup.timed-base")
         output = file.setup(
-            logging.INFO, logger, log_path, None, None, "D", 1, 1, True, False
+            logging.INFO,
+            logger,
+            log_path,
+            None,
+            None,
+            "D",
+            1,
+            1,
+            False,
+            False,
+            True,
+            False,
         )
 
         assert isinstance(output, TimedRotatingFileHandler)
@@ -154,7 +211,18 @@ class TestSetup:
     def test_file_prex(_, logger, prex, log_path):
         logger = logger("test.logset.core.file.setup.file-prex")
         output = file.setup(
-            logging.INFO, logger, log_path, None, None, None, None, None, True, False
+            logging.INFO,
+            logger,
+            log_path,
+            None,
+            None,
+            None,
+            None,
+            None,
+            False,
+            False,
+            True,
+            False,
         )
 
         assert isinstance(output, FileHandler)
@@ -169,7 +237,18 @@ class TestSetup:
     def test_rotating_prex(_, logger, prex, log_path):
         logger = logger("test.logset.core.file.setup.rotating-prex")
         output = file.setup(
-            logging.INFO, logger, log_path, None, 50000, None, None, 1, True, False
+            logging.INFO,
+            logger,
+            log_path,
+            None,
+            50000,
+            None,
+            None,
+            1,
+            False,
+            False,
+            True,
+            False,
         )
 
         assert isinstance(output, RotatingFileHandler)
@@ -186,7 +265,18 @@ class TestSetup:
     def test_timed_prex(_, logger, prex, log_path):
         logger = logger("test.logset.core.file.setup.timed-prex")
         output = file.setup(
-            logging.INFO, logger, log_path, None, None, "D", 1, 1, True, False
+            logging.INFO,
+            logger,
+            log_path,
+            None,
+            None,
+            "D",
+            1,
+            1,
+            False,
+            False,
+            True,
+            False,
         )
 
         assert isinstance(output, TimedRotatingFileHandler)
@@ -205,7 +295,18 @@ class TestSetup:
     def test_invalid_input(_, base_logger, log_path):
         logger = base_logger("test.logset.core.file.setup.invalid")
         file.setup(
-            logging.INFO, logger, log_path, 5, None, None, None, None, True, False
+            logging.INFO,
+            logger,
+            log_path,
+            5,
+            None,
+            None,
+            None,
+            None,
+            False,
+            False,
+            True,
+            False,
         )
 
     def test_new_format(_, logger, prex, log_path):
@@ -219,6 +320,8 @@ class TestSetup:
             None,
             None,
             None,
+            False,
+            False,
             True,
             False,
         )
@@ -236,7 +339,18 @@ class TestSetup:
     def test_inherit_format(_, logger, prex, log_path):
         logger = logger("test.logset.core.file.setup.inherit-format")
         output = file.setup(
-            logging.INFO, logger, log_path, None, None, None, None, None, True, False
+            logging.INFO,
+            logger,
+            log_path,
+            None,
+            None,
+            None,
+            None,
+            None,
+            False,
+            False,
+            True,
+            False,
         )
 
         assert isinstance(output, FileHandler)
@@ -251,7 +365,18 @@ class TestSetup:
     def test_no_format(_, base_logger, log_path):
         logger = base_logger("test.logset.core.file.setup.no-format")
         output = file.setup(
-            logging.INFO, logger, log_path, None, None, None, None, None, True, False
+            logging.INFO,
+            logger,
+            log_path,
+            None,
+            None,
+            None,
+            None,
+            None,
+            False,
+            False,
+            True,
+            False,
         )
 
         assert isinstance(output, FileHandler)
@@ -266,7 +391,18 @@ class TestSetup:
     def test_clear_existing(_, logger, prex, log_path):
         logger = logger("test.logset.core.file.setup.clear")
         output = file.setup(
-            logging.INFO, logger, log_path, None, None, None, None, None, True, False
+            logging.INFO,
+            logger,
+            log_path,
+            None,
+            None,
+            None,
+            None,
+            None,
+            False,
+            False,
+            True,
+            False,
         )
 
         assert isinstance(output, FileHandler)
@@ -281,7 +417,18 @@ class TestSetup:
     def test_no_clear_existing(_, logger, prex, log_path):
         logger = logger("test.logset.core.file.setup.no-clear")
         output = file.setup(
-            logging.INFO, logger, log_path, None, None, None, None, None, False, False
+            logging.INFO,
+            logger,
+            log_path,
+            None,
+            None,
+            None,
+            None,
+            None,
+            False,
+            False,
+            False,
+            False,
         )
 
         assert isinstance(output, FileHandler)
@@ -296,7 +443,18 @@ class TestSetup:
     def test_higher_level(_, logger, prex, log_path):
         logger = logger("test.logset.core.file.setup.high-level")
         output = file.setup(
-            logging.WARNING, logger, log_path, None, None, None, None, None, True, False
+            logging.WARNING,
+            logger,
+            log_path,
+            None,
+            None,
+            None,
+            None,
+            None,
+            False,
+            False,
+            True,
+            False,
         )
 
         assert isinstance(output, FileHandler)
@@ -311,7 +469,18 @@ class TestSetup:
     def test_lower_level(_, logger, prex, log_path):
         logger = logger("test.logset.core.file.setup.low-level")
         output = file.setup(
-            logging.DEBUG, logger, log_path, None, None, None, None, None, True, False
+            logging.DEBUG,
+            logger,
+            log_path,
+            None,
+            None,
+            None,
+            None,
+            None,
+            False,
+            False,
+            True,
+            False,
         )
 
         assert isinstance(output, FileHandler)
@@ -326,7 +495,18 @@ class TestSetup:
     def test_propagate(_, logger, prex, log_path):
         logger = logger("test.logset.core.file.setup.propagate")
         output = file.setup(
-            logging.INFO, logger, log_path, None, None, None, None, None, True, True
+            logging.INFO,
+            logger,
+            log_path,
+            None,
+            None,
+            None,
+            None,
+            None,
+            False,
+            False,
+            True,
+            True,
         )
 
         assert isinstance(output, FileHandler)
@@ -337,3 +517,132 @@ class TestSetup:
         assert logger.handlers == [prex[0], prex[4], output]
         assert logger.level == logging.INFO
         assert logger.propagate is True
+
+    def test_make_parents(_, logger, prex, nested_log_path):
+        logger = logger("test.logset.core.file.setup.make-parents")
+        make_parents = True
+        log_path = nested_log_path
+        assert not log_path.parent.exists()
+        output = file.setup(
+            logging.INFO,
+            logger,
+            log_path,
+            None,
+            None,
+            None,
+            None,
+            None,
+            make_parents,
+            False,
+            True,
+            True,
+        )
+
+        assert isinstance(output, FileHandler)
+        assert output.baseFilename == str(log_path)
+        assert output.level == logging.INFO
+
+        assert logger.level == logging.INFO
+        assert logger.propagate is True
+
+        assert log_path.exists()
+
+    @raises(FileNotFoundError, "The log file parent directory does not exist")
+    def test_missing_parent(_, logger, nested_log_path):
+        logger = logger("test.logset.core.file.setup.missing-parents")
+        make_parents = False
+        file.setup(
+            logging.INFO,
+            logger,
+            nested_log_path,
+            None,
+            None,
+            None,
+            None,
+            None,
+            make_parents,
+            False,
+            True,
+            True,
+        )
+
+    @raises(ValueError, "The log file parent exists, but is not a directory")
+    def test_invalid_parent(_, logger, nested_log_path):
+        logger = logger("test.logset.core.file.setup.invalid-parent")
+        grandparent = nested_log_path.parents[1]
+        grandparent.mkdir(parents=True)
+        parent = nested_log_path.parent
+        parent.write_text("The parent is a file, not a directory")
+
+        file.setup(
+            logging.INFO,
+            logger,
+            nested_log_path,
+            None,
+            None,
+            None,
+            None,
+            None,
+            False,
+            False,
+            True,
+            True,
+        )
+
+    def test_delay(_, logger, prex, nested_log_path):
+        logger = logger("test.logset.core.file.setup.delay")
+        delay = True
+        log_path = nested_log_path
+        assert not log_path.exists()
+        output = file.setup(
+            logging.INFO,
+            logger,
+            log_path,
+            None,
+            None,
+            None,
+            None,
+            None,
+            True,
+            delay,
+            True,
+            True,
+        )
+
+        assert isinstance(output, FileHandler)
+        assert output.baseFilename == str(log_path)
+        assert output.level == logging.INFO
+
+        assert logger.level == logging.INFO
+        assert logger.propagate is True
+
+        assert not log_path.exists()
+
+    def test_no_delay(_, logger, prex, nested_log_path):
+        logger = logger("test.logset.core.file.setup.no-delay")
+        delay = False
+        log_path = nested_log_path
+        assert not log_path.exists()
+        output = file.setup(
+            logging.INFO,
+            logger,
+            log_path,
+            None,
+            None,
+            None,
+            None,
+            None,
+            True,
+            delay,
+            True,
+            True,
+        )
+
+        assert isinstance(output, FileHandler)
+        assert output.baseFilename == str(log_path)
+        assert output.level == logging.INFO
+
+        assert logger.level == logging.INFO
+        assert logger.propagate is True
+
+        assert log_path.exists()

@@ -3,6 +3,7 @@ from logging import FileHandler
 from logging.handlers import RotatingFileHandler, TimedRotatingFileHandler
 
 import pytest
+from pytest_issues import raises
 
 from logset._api import file
 
@@ -111,6 +112,50 @@ class TestDebug:
         assert logger.level == logging.DEBUG
         assert logger.propagate is True
 
+    def test_make_parents(_, logger, nested_log_path):
+        logger = logger("test.logset.api.file.debug.make-parents")
+        log_path = nested_log_path
+        assert not log_path.parent.exists()
+        output = file.debug(logger.name, log_path, make_parents=True)
+        assert log_path.parent.exists()
+
+        assert isinstance(output, FileHandler)
+        assert output.baseFilename == str(log_path)
+        assert output.level == logging.DEBUG
+
+        assert logger.level == logging.DEBUG
+
+    @raises(FileNotFoundError, "The log file parent directory does not exist")
+    def test_missing_parent(_, logger, nested_log_path):
+        logger = logger("test.logset.api.file.debug.missing-parents")
+        file.debug(logger.name, nested_log_path, make_parents=False)
+
+    def test_delay(_, logger, nested_log_path):
+        logger = logger("test.logset.api.file.debug.delay")
+        log_path = nested_log_path
+        assert not log_path.exists()
+        output = file.debug(logger.name, log_path, delay=True, make_parents=True)
+        assert not log_path.exists()
+
+        assert isinstance(output, FileHandler)
+        assert output.baseFilename == str(log_path)
+        assert output.level == logging.DEBUG
+
+        assert logger.level == logging.DEBUG
+
+    def test_no_delay(_, logger, nested_log_path):
+        logger = logger("test.logset.api.file.debug.no-delay")
+        log_path = nested_log_path
+        assert not log_path.exists()
+        output = file.debug(logger.name, log_path, delay=False, make_parents=True)
+        assert log_path.exists()
+
+        assert isinstance(output, FileHandler)
+        assert output.baseFilename == str(log_path)
+        assert output.level == logging.DEBUG
+
+        assert logger.level == logging.DEBUG
+
 
 class TestInfo:
     def test_file(_, logger, prex, log_path):
@@ -198,6 +243,50 @@ class TestInfo:
         assert logger.handlers == [prex[0], prex[4], output]
         assert logger.level == logging.INFO
         assert logger.propagate is True
+
+    def test_make_parents(_, logger, nested_log_path):
+        logger = logger("test.logset.api.file.info.make-parents")
+        log_path = nested_log_path
+        assert not log_path.parent.exists()
+        output = file.info(logger.name, log_path, make_parents=True)
+        assert log_path.parent.exists()
+
+        assert isinstance(output, FileHandler)
+        assert output.baseFilename == str(log_path)
+        assert output.level == logging.INFO
+
+        assert logger.level == logging.INFO
+
+    @raises(FileNotFoundError, "The log file parent directory does not exist")
+    def test_missing_parent(_, logger, nested_log_path):
+        logger = logger("test.logset.api.file.info.missing-parents")
+        file.info(logger.name, nested_log_path, make_parents=False)
+
+    def test_delay(_, logger, nested_log_path):
+        logger = logger("test.logset.api.file.info.delay")
+        log_path = nested_log_path
+        assert not log_path.exists()
+        output = file.info(logger.name, log_path, delay=True, make_parents=True)
+        assert not log_path.exists()
+
+        assert isinstance(output, FileHandler)
+        assert output.baseFilename == str(log_path)
+        assert output.level == logging.INFO
+
+        assert logger.level == logging.INFO
+
+    def test_no_delay(_, logger, nested_log_path):
+        logger = logger("test.logset.api.file.info.no-delay")
+        log_path = nested_log_path
+        assert not log_path.exists()
+        output = file.info(logger.name, log_path, delay=False, make_parents=True)
+        assert log_path.exists()
+
+        assert isinstance(output, FileHandler)
+        assert output.baseFilename == str(log_path)
+        assert output.level == logging.INFO
+
+        assert logger.level == logging.INFO
 
 
 class TestWarning:
@@ -287,6 +376,50 @@ class TestWarning:
         assert logger.level == logging.INFO
         assert logger.propagate is True
 
+    def test_make_parents(_, logger, nested_log_path):
+        logger = logger("test.logset.api.file.warning.make-parents")
+        log_path = nested_log_path
+        assert not log_path.parent.exists()
+        output = file.warning(logger.name, log_path, make_parents=True)
+        assert log_path.parent.exists()
+
+        assert isinstance(output, FileHandler)
+        assert output.baseFilename == str(log_path)
+        assert output.level == logging.WARNING
+
+        assert logger.level == logging.INFO
+
+    @raises(FileNotFoundError, "The log file parent directory does not exist")
+    def test_missing_parent(_, logger, nested_log_path):
+        logger = logger("test.logset.api.file.warning.missing-parents")
+        file.warning(logger.name, nested_log_path, make_parents=False)
+
+    def test_delay(_, logger, nested_log_path):
+        logger = logger("test.logset.api.file.warning.delay")
+        log_path = nested_log_path
+        assert not log_path.exists()
+        output = file.warning(logger.name, log_path, delay=True, make_parents=True)
+        assert not log_path.exists()
+
+        assert isinstance(output, FileHandler)
+        assert output.baseFilename == str(log_path)
+        assert output.level == logging.WARNING
+
+        assert logger.level == logging.INFO
+
+    def test_no_delay(_, logger, nested_log_path):
+        logger = logger("test.logset.api.file.warning.no-delay")
+        log_path = nested_log_path
+        assert not log_path.exists()
+        output = file.warning(logger.name, log_path, delay=False, make_parents=True)
+        assert log_path.exists()
+
+        assert isinstance(output, FileHandler)
+        assert output.baseFilename == str(log_path)
+        assert output.level == logging.WARNING
+
+        assert logger.level == logging.INFO
+
 
 class TestError:
     def test_file(_, logger, prex, log_path):
@@ -374,6 +507,50 @@ class TestError:
         assert logger.handlers == [prex[0], prex[4], output]
         assert logger.level == logging.INFO
         assert logger.propagate is True
+
+    def test_make_parents(_, logger, nested_log_path):
+        logger = logger("test.logset.api.file.error.make-parents")
+        log_path = nested_log_path
+        assert not log_path.parent.exists()
+        output = file.error(logger.name, log_path, make_parents=True)
+        assert log_path.parent.exists()
+
+        assert isinstance(output, FileHandler)
+        assert output.baseFilename == str(log_path)
+        assert output.level == logging.ERROR
+
+        assert logger.level == logging.INFO
+
+    @raises(FileNotFoundError, "The log file parent directory does not exist")
+    def test_missing_parent(_, logger, nested_log_path):
+        logger = logger("test.logset.api.file.error.missing-parents")
+        file.error(logger.name, nested_log_path, make_parents=False)
+
+    def test_delay(_, logger, nested_log_path):
+        logger = logger("test.logset.api.file.error.delay")
+        log_path = nested_log_path
+        assert not log_path.exists()
+        output = file.error(logger.name, log_path, delay=True, make_parents=True)
+        assert not log_path.exists()
+
+        assert isinstance(output, FileHandler)
+        assert output.baseFilename == str(log_path)
+        assert output.level == logging.ERROR
+
+        assert logger.level == logging.INFO
+
+    def test_no_delay(_, logger, nested_log_path):
+        logger = logger("test.logset.api.file.error.no-delay")
+        log_path = nested_log_path
+        assert not log_path.exists()
+        output = file.error(logger.name, log_path, delay=False, make_parents=True)
+        assert log_path.exists()
+
+        assert isinstance(output, FileHandler)
+        assert output.baseFilename == str(log_path)
+        assert output.level == logging.ERROR
+
+        assert logger.level == logging.INFO
 
 
 class TestCritical:
@@ -464,3 +641,47 @@ class TestCritical:
         assert logger.handlers == [prex[0], prex[4], output]
         assert logger.level == logging.INFO
         assert logger.propagate is True
+
+    def test_make_parents(_, logger, nested_log_path):
+        logger = logger("test.logset.api.file.critical.make-parents")
+        log_path = nested_log_path
+        assert not log_path.parent.exists()
+        output = file.critical(logger.name, log_path, make_parents=True)
+        assert log_path.parent.exists()
+
+        assert isinstance(output, FileHandler)
+        assert output.baseFilename == str(log_path)
+        assert output.level == logging.CRITICAL
+
+        assert logger.level == logging.INFO
+
+    @raises(FileNotFoundError, "The log file parent directory does not exist")
+    def test_missing_parent(_, logger, nested_log_path):
+        logger = logger("test.logset.api.file.critical.missing-parents")
+        file.critical(logger.name, nested_log_path, make_parents=False)
+
+    def test_delay(_, logger, nested_log_path):
+        logger = logger("test.logset.api.file.critical.delay")
+        log_path = nested_log_path
+        assert not log_path.exists()
+        output = file.critical(logger.name, log_path, delay=True, make_parents=True)
+        assert not log_path.exists()
+
+        assert isinstance(output, FileHandler)
+        assert output.baseFilename == str(log_path)
+        assert output.level == logging.CRITICAL
+
+        assert logger.level == logging.INFO
+
+    def test_no_delay(_, logger, nested_log_path):
+        logger = logger("test.logset.api.file.critical.no-delay")
+        log_path = nested_log_path
+        assert not log_path.exists()
+        output = file.critical(logger.name, log_path, delay=False, make_parents=True)
+        assert log_path.exists()
+
+        assert isinstance(output, FileHandler)
+        assert output.baseFilename == str(log_path)
+        assert output.level == logging.CRITICAL
+
+        assert logger.level == logging.INFO
