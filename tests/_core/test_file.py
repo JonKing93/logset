@@ -124,6 +124,22 @@ class TestRemoveExisting:
         assert logger.handlers == [prex[0], prex[4]]
 
 
+class TestFinalizeKwargs:
+    def test_valid(_):
+        handler_kwargs = {"existing": 0}
+        file._finalize_kwargs(handler_kwargs, test=1, backupCount=2)
+        assert handler_kwargs == {"existing": 0, "test": 1, "backupCount": 2}
+
+    @raises(
+        ValueError,
+        'You cannot use the "maxBytes" handler kwarg ",'
+        "because logset already sets this value",
+    )
+    def test_invalid(_):
+        handler_kwargs = {"maxBytes": 1}
+        file._finalize_kwargs(handler_kwargs, maxBytes=2)
+
+
 class TestSetup:
     def test_file_base(_, base_logger, log_path):
         logger = base_logger("test.logset.core.file.setup.file-base")

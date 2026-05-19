@@ -7,6 +7,7 @@ Functions:
     _isexisting         - True if a handler if a file handler with the same target
     _existing_format    - Returns a pre-existing logging format, if any
     _remove_existing    - Removes pre-existing file handlers with the same target
+    _finalize_kwargs    - Finalizes the handler constructor kwargs
 """
 
 from __future__ import annotations
@@ -100,13 +101,19 @@ def _prepare_handler(
     # Prepare the handler type and constructor kwargs
     if rotate_bytes is not None:
         Handler = RotatingFileHandler
+        _finalize_kwargs(
+            handler_kwargs, maxBytes=rotate_bytes, backupCount=backup_count
+        )
         handler_kwargs["maxBytes"] = rotate_bytes
         handler_kwargs["backupCount"] = backup_count
     elif rotate_when is not None:
         Handler = TimedRotatingFileHandler
-        handler_kwargs["when"] = rotate_when
-        handler_kwargs["interval"] = rotate_interval
-        handler_kwargs["backupCount"] = backup_count
+        _finalize_kwargs(
+            handler_kwargs,
+            when=rotate_when,
+            interval=rotate_interval,
+            backupCount=backup_count,
+        )
     else:
         Handler = FileHandler
 
@@ -144,3 +151,15 @@ def _remove_existing(logger: Logger, path: Path) -> None:
     remove = [handler for handler in logger.handlers if _isexisting(handler, path)]
     for handler in remove:
         logger.removeHandler(handler)
+
+
+def _finalize_kwargs(handler_kwargs: dict, **overrides: Any) -> None:
+    "Finalizes the handler constructor kwargs"
+
+    for key, value in overrides.items():
+        if key in handler_kwargs:
+            raise ValueError(
+                f'You cannot use the "{key}" handler kwarg because logset already '
+                "sets this value."
+            )
+        handler_kwargs[key] = value
