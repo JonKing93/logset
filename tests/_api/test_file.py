@@ -1,5 +1,5 @@
 import logging
-from logging import FileHandler
+from logging import FileHandler, Formatter
 from logging.handlers import RotatingFileHandler, TimedRotatingFileHandler
 
 import pytest
@@ -72,17 +72,46 @@ class TestDebug:
         assert logger.level == logging.DEBUG
         assert logger.propagate is False
 
-    def test_format(_, logger, prex, log_path):
-        logger = logger("test.logset.api.file.debug.format")
-        output = file.debug(logger.name, log_path, "%(message)s")
+    def test_explicit_format(_, logger, prex, log_path):
+        logger = logger("test.logset.api.file.debug.explicit-format")
+        output = file.debug(logger.name, log_path, "%(asctime)s - %(message)s")
 
         assert isinstance(output, FileHandler)
         assert output.baseFilename == str(log_path)
         assert output.formatter is not prex[1].formatter
-        assert output.formatter._fmt == "%(message)s"
+        assert output.formatter._fmt == "%(asctime)s - %(message)s"
         assert output.level == logging.DEBUG
 
         assert logger.handlers == [prex[0], prex[4], output]
+        assert logger.level == logging.DEBUG
+        assert logger.propagate is False
+
+    def test_inherit_format(_, logger, prex, log_path):
+        logger = logger("test.logset.api.file.debug.inherit-format")
+        output = file.debug(logger.name, log_path)
+
+        assert isinstance(output, FileHandler)
+        assert output.baseFilename == str(log_path)
+        assert output.formatter is prex[1].formatter
+        assert output.level == logging.DEBUG
+
+        assert logger.handlers == [prex[0], prex[4], output]
+        assert logger.level == logging.DEBUG
+        assert logger.propagate is False
+
+    def test_fallback_format(_, base_logger, log_path):
+        logger = base_logger("test.logset.api.file.debug.fallback-format")
+        output = file.debug(
+            logger.name, log_path, fallback_format="%(asctime)s - %(message)s"
+        )
+
+        assert isinstance(output, FileHandler)
+        assert output.baseFilename == str(log_path)
+        assert isinstance(output.formatter, Formatter)
+        assert output.formatter._fmt == "%(asctime)s - %(message)s"
+
+        assert output.level == logging.DEBUG
+
         assert logger.level == logging.DEBUG
         assert logger.propagate is False
 
@@ -204,17 +233,46 @@ class TestInfo:
         assert logger.level == logging.INFO
         assert logger.propagate is False
 
-    def test_format(_, logger, prex, log_path):
-        logger = logger("test.logset.api.file.info.format")
-        output = file.info(logger.name, log_path, "%(message)s")
+    def test_explicit_format(_, logger, prex, log_path):
+        logger = logger("test.logset.api.file.info.explicit-format")
+        output = file.info(logger.name, log_path, "%(asctime)s - %(message)s")
 
         assert isinstance(output, FileHandler)
         assert output.baseFilename == str(log_path)
         assert output.formatter is not prex[1].formatter
-        assert output.formatter._fmt == "%(message)s"
+        assert output.formatter._fmt == "%(asctime)s - %(message)s"
         assert output.level == logging.INFO
 
         assert logger.handlers == [prex[0], prex[4], output]
+        assert logger.level == logging.INFO
+        assert logger.propagate is False
+
+    def test_inherit_format(_, logger, prex, log_path):
+        logger = logger("test.logset.api.file.info.inherit-format")
+        output = file.info(logger.name, log_path)
+
+        assert isinstance(output, FileHandler)
+        assert output.baseFilename == str(log_path)
+        assert output.formatter is prex[1].formatter
+        assert output.level == logging.INFO
+
+        assert logger.handlers == [prex[0], prex[4], output]
+        assert logger.level == logging.INFO
+        assert logger.propagate is False
+
+    def test_fallback_format(_, base_logger, log_path):
+        logger = base_logger("test.logset.api.file.info.fallback-format")
+        output = file.info(
+            logger.name, log_path, fallback_format="%(asctime)s - %(message)s"
+        )
+
+        assert isinstance(output, FileHandler)
+        assert output.baseFilename == str(log_path)
+        assert isinstance(output.formatter, Formatter)
+        assert output.formatter._fmt == "%(asctime)s - %(message)s"
+
+        assert output.level == logging.INFO
+
         assert logger.level == logging.INFO
         assert logger.propagate is False
 
@@ -336,17 +394,46 @@ class TestWarning:
         assert logger.level == logging.INFO
         assert logger.propagate is False
 
-    def test_format(_, logger, prex, log_path):
-        logger = logger("test.logset.api.file.warning.format")
-        output = file.warning(logger.name, log_path, "%(message)s")
+    def test_explicit_format(_, logger, prex, log_path):
+        logger = logger("test.logset.api.file.warning.explicit-format")
+        output = file.warning(logger.name, log_path, "%(asctime)s - %(message)s")
 
         assert isinstance(output, FileHandler)
         assert output.baseFilename == str(log_path)
         assert output.formatter is not prex[1].formatter
-        assert output.formatter._fmt == "%(message)s"
+        assert output.formatter._fmt == "%(asctime)s - %(message)s"
         assert output.level == logging.WARNING
 
         assert logger.handlers == [prex[0], prex[4], output]
+        assert logger.level == logging.INFO
+        assert logger.propagate is False
+
+    def test_inherit_format(_, logger, prex, log_path):
+        logger = logger("test.logset.api.file.warning.inherit-format")
+        output = file.warning(logger.name, log_path)
+
+        assert isinstance(output, FileHandler)
+        assert output.baseFilename == str(log_path)
+        assert output.formatter is prex[1].formatter
+        assert output.level == logging.WARNING
+
+        assert logger.handlers == [prex[0], prex[4], output]
+        assert logger.level == logging.INFO
+        assert logger.propagate is False
+
+    def test_fallback_format(_, base_logger, log_path):
+        logger = base_logger("test.logset.api.file.warning.fallback-format")
+        output = file.warning(
+            logger.name, log_path, fallback_format="%(asctime)s - %(message)s"
+        )
+
+        assert isinstance(output, FileHandler)
+        assert output.baseFilename == str(log_path)
+        assert isinstance(output.formatter, Formatter)
+        assert output.formatter._fmt == "%(asctime)s - %(message)s"
+
+        assert output.level == logging.WARNING
+
         assert logger.level == logging.INFO
         assert logger.propagate is False
 
@@ -468,17 +555,46 @@ class TestError:
         assert logger.level == logging.INFO
         assert logger.propagate is False
 
-    def test_format(_, logger, prex, log_path):
-        logger = logger("test.logset.api.file.error.format")
-        output = file.error(logger.name, log_path, "%(message)s")
+    def test_explicit_format(_, logger, prex, log_path):
+        logger = logger("test.logset.api.file.error.explicit-format")
+        output = file.error(logger.name, log_path, "%(asctime)s - %(message)s")
 
         assert isinstance(output, FileHandler)
         assert output.baseFilename == str(log_path)
         assert output.formatter is not prex[1].formatter
-        assert output.formatter._fmt == "%(message)s"
+        assert output.formatter._fmt == "%(asctime)s - %(message)s"
         assert output.level == logging.ERROR
 
         assert logger.handlers == [prex[0], prex[4], output]
+        assert logger.level == logging.INFO
+        assert logger.propagate is False
+
+    def test_inherit_format(_, logger, prex, log_path):
+        logger = logger("test.logset.api.file.error.inherit-format")
+        output = file.error(logger.name, log_path)
+
+        assert isinstance(output, FileHandler)
+        assert output.baseFilename == str(log_path)
+        assert output.formatter is prex[1].formatter
+        assert output.level == logging.ERROR
+
+        assert logger.handlers == [prex[0], prex[4], output]
+        assert logger.level == logging.INFO
+        assert logger.propagate is False
+
+    def test_fallback_format(_, base_logger, log_path):
+        logger = base_logger("test.logset.api.file.error.fallback-format")
+        output = file.error(
+            logger.name, log_path, fallback_format="%(asctime)s - %(message)s"
+        )
+
+        assert isinstance(output, FileHandler)
+        assert output.baseFilename == str(log_path)
+        assert isinstance(output.formatter, Formatter)
+        assert output.formatter._fmt == "%(asctime)s - %(message)s"
+
+        assert output.level == logging.ERROR
+
         assert logger.level == logging.INFO
         assert logger.propagate is False
 
@@ -602,17 +718,46 @@ class TestCritical:
         assert logger.level == logging.INFO
         assert logger.propagate is False
 
-    def test_format(_, logger, prex, log_path):
-        logger = logger("test.logset.api.file.critical.format")
-        output = file.critical(logger.name, log_path, "%(message)s")
+    def test_explicit_format(_, logger, prex, log_path):
+        logger = logger("test.logset.api.file.critical.explicit-format")
+        output = file.critical(logger.name, log_path, "%(asctime)s - %(message)s")
 
         assert isinstance(output, FileHandler)
         assert output.baseFilename == str(log_path)
         assert output.formatter is not prex[1].formatter
-        assert output.formatter._fmt == "%(message)s"
+        assert output.formatter._fmt == "%(asctime)s - %(message)s"
         assert output.level == logging.CRITICAL
 
         assert logger.handlers == [prex[0], prex[4], output]
+        assert logger.level == logging.INFO
+        assert logger.propagate is False
+
+    def test_inherit_format(_, logger, prex, log_path):
+        logger = logger("test.logset.api.file.critical.inherit-format")
+        output = file.critical(logger.name, log_path)
+
+        assert isinstance(output, FileHandler)
+        assert output.baseFilename == str(log_path)
+        assert output.formatter is prex[1].formatter
+        assert output.level == logging.CRITICAL
+
+        assert logger.handlers == [prex[0], prex[4], output]
+        assert logger.level == logging.INFO
+        assert logger.propagate is False
+
+    def test_fallback_format(_, base_logger, log_path):
+        logger = base_logger("test.logset.api.file.critical.fallback-format")
+        output = file.critical(
+            logger.name, log_path, fallback_format="%(asctime)s - %(message)s"
+        )
+
+        assert isinstance(output, FileHandler)
+        assert output.baseFilename == str(log_path)
+        assert isinstance(output.formatter, Formatter)
+        assert output.formatter._fmt == "%(asctime)s - %(message)s"
+
+        assert output.level == logging.CRITICAL
+
         assert logger.level == logging.INFO
         assert logger.propagate is False
 

@@ -26,12 +26,8 @@ def delay(delay: bool | Any) -> bool:
     return _validate.boolean(delay, "delay")
 
 
-def format(format: str | Formatter | None | Any) -> Formatter | None:
+def format(format: str | Formatter | Any, name: str) -> Formatter:
     "Checks an input represents a formatter"
-
-    # None is fine
-    if format is None:
-        return format
 
     # Formatter objects are valid
     if isinstance(format, Formatter):
@@ -43,12 +39,12 @@ def format(format: str | Formatter | None | Any) -> Formatter | None:
             return Formatter(format, style="%", validate=True)
         except ValueError as error:
             raise ValueError(
-                "Could not convert `format` string to logging.Formatter"
+                f"Could not convert `{name}` string to logging.Formatter"
             ) from error
 
     # Anything else is invalid
     else:
-        raise TypeError("`format` must be a string or logging.Formatter object")
+        raise TypeError(f"`{name}` must be a string or logging.Formatter object")
 
 
 def logger(logger: str | Logger | Any) -> Logger:

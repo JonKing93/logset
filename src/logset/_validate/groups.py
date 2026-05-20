@@ -22,36 +22,49 @@ if TYPE_CHECKING:
 def base(
     logger: str | Logger | Any,
     format: str | Formatter | None | Any,
+    fallback_format: str | Formatter | Any,
     clear_existing: bool | Any,
     propagate: bool | Any,
-) -> tuple[Logger, Formatter | None, bool, bool]:
+) -> tuple[Logger, Formatter | None, Formatter, bool, bool]:
     "Validates base inputs for logger setup"
 
     logger = _validate.logger(logger)
-    format = _validate.format(format)
+    if format is not None:
+        format = _validate.format(format, "format")
+    fallback_format = _validate.format(fallback_format, "fallback_format")
     clear_existing = _validate.clear_existing(clear_existing)
     propagate = _validate.propagate(propagate)
-    return logger, format, clear_existing, propagate
+    return logger, format, fallback_format, clear_existing, propagate
 
 
 def file_base(
     logger: str | Logger | Any,
     path: str | Path | Any,
     format: str | Formatter | None | Any,
+    fallback_format: str | Formatter | Any,
     make_parents: bool | Any,
     delay: bool | Any,
     clear_existing: bool | Any,
     propagate: bool | Any,
-) -> tuple[Logger, Path, Formatter, bool, bool]:
+) -> tuple[Logger, Path, Formatter | None, Formatter, bool, bool, bool, bool]:
     "validates base inputs for a file logging setup"
 
     path = _validate.path(path)
-    logger, format, clear_existing, propagate = base(
-        logger, format, clear_existing, propagate
+    logger, format, fallback_format, clear_existing, propagate = base(
+        logger, format, fallback_format, clear_existing, propagate
     )
     make_parents = _validate.make_parents(make_parents)
     delay = _validate.delay(delay)
-    return logger, path, format, make_parents, delay, clear_existing, propagate
+    return (
+        logger,
+        path,
+        format,
+        fallback_format,
+        make_parents,
+        delay,
+        clear_existing,
+        propagate,
+    )
 
 
 def rotation(

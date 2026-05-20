@@ -60,7 +60,13 @@ Often, you may want to customize the logging format to include more than just th
 
 Here, the ``%(asctime)s`` is the timestamp, ``%(name)s`` is the sub-logger name, and ``%(message)s`` is the logged message. Consult the Python docs for a full list of supported `logging format string`_ values.
 
-If you do not specify a logging format, then the default format will depend on whether the logger had any pre-existing handlers with the same logging target. If no such handlers exist, then the default format is just the log message - equivalent to ``"%(message)s"``. If there are pre-existing handlers with the same target, then logset will default to the format of the first such handler that has a formatter.
+If you do not specify a logging format, then the default format will depend on whether the logger had any pre-existing handlers with the same logging target. If there are pre-existing handlers with the same target, then logset will default to the format of the first such handler that has a formatter. If there are no such handlers, then logset will use the value of ``fallback_format`` as the format. This defaults to ``"%(message)s"`` (equivalent to the log message), or you can specify a different fallback format::
+
+    # Format will default to "%(asctime)s - %(message)s"
+    # if there are no pre-existing handlers with the same target
+    logset.file.debug(
+        "my-logger", "my-file.log", fallback_format="%(asctime)s - %(message)s"
+    )
 
 
 Rotating File Logs

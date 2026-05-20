@@ -1,6 +1,6 @@
 import logging
 import sys
-from logging import FileHandler, StreamHandler
+from logging import FileHandler, Formatter, StreamHandler
 
 import pytest
 from pytest_issues import raises
@@ -61,14 +61,37 @@ class TestRemoveExisting:
         assert logger.handlers == [prex[0]]
 
 
+class TestParseFormat:
+    def test_explicit(_, logger, prex):
+        logger = logger("test.logset.core.console.parse-format.explicit")
+        _ = prex
+        format = Formatter("%(asctime)s - %(message)s")
+        fallback_format = Formatter("%(message)s")
+        output = console._parse_format(logger, format, fallback_format)
+        assert output is format
+
+    def test_inherit(_, logger, prex):
+        logger = logger("test.logset.core.console.parse-format.inherit")
+        fallback_format = Formatter("%(message)s")
+        output = console._parse_format(logger, None, fallback_format)
+        assert output is prex[1].formatter
+
+    def test_fallback(_, base_logger):
+        logger = base_logger("test.logset.core.console.parse-format.fallback")
+        fallback_format = Formatter("%(message)s")
+        output = console._parse_format(logger, None, fallback_format)
+        assert output is fallback_format
+
+
 class TestSetup:
     def test_default_base(_, base_logger):
         logger = base_logger("test.logset.core.console.setup.default-base")
-        output = console.setup(logging.INFO, logger, None, True, False)
+        output = console.setup(logging.INFO, logger, None, "%(message)s", True, False)
 
         assert isinstance(output, StreamHandler)
         assert output.stream is sys.stderr
-        assert output.formatter is None
+        assert isinstance(output.formatter, Formatter)
+        assert output.formatter._fmt == "%(message)s"
         assert output.level == logging.INFO
 
         assert logger.handlers == [output]
@@ -77,7 +100,7 @@ class TestSetup:
 
     def test_default_preexisting_handlers(_, logger, prex):
         logger = logger("test.logset.core.console.setup.default-prex")
-        output = console.setup(logging.INFO, logger, None, True, False)
+        output = console.setup(logging.INFO, logger, None, "%(message)s", True, False)
 
         assert isinstance(output, StreamHandler)
         assert output.stream is sys.stderr
@@ -90,11 +113,14 @@ class TestSetup:
 
     def test_higher_level(_, base_logger):
         logger = base_logger("test.logset.core.console.setup.higher-level")
-        output = console.setup(logging.WARNING, logger, None, True, False)
+        output = console.setup(
+            logging.WARNING, logger, None, "%(message)s", True, False
+        )
 
         assert isinstance(output, StreamHandler)
         assert output.stream is sys.stderr
-        assert output.formatter is None
+        assert isinstance(output.formatter, Formatter)
+        assert output.formatter._fmt == "%(message)s"
         assert output.level == logging.WARNING
 
         assert logger.handlers == [output]
@@ -103,11 +129,12 @@ class TestSetup:
 
     def test_lower_level(_, base_logger):
         logger = base_logger("test.logset.core.console.setup.lower-level")
-        output = console.setup(logging.DEBUG, logger, None, True, False)
+        output = console.setup(logging.DEBUG, logger, None, "%(message)s", True, False)
 
         assert isinstance(output, StreamHandler)
         assert output.stream is sys.stderr
-        assert output.formatter is None
+        assert isinstance(output.formatter, Formatter)
+        assert output.formatter._fmt == "%(message)s"
         assert output.level == logging.DEBUG
 
         assert logger.handlers == [output]
@@ -117,12 +144,17 @@ class TestSetup:
     @raises(TypeError, "`format` must be a string or logging.Formatter object")
     def test_invalid_input(_, base_logger):
         logger = base_logger("test.logset.core.console.setup.invalid")
-        console.setup(logging.INFO, logger, 5, True, False)
+        console.setup(logging.INFO, logger, 5, "%(message)s", True, False)
 
-    def test_new_format(_, logger, prex):
+    def test_explicit_format(_, logger, prex):
         logger = logger("test.logset.core.console.setup.new-format")
         output = console.setup(
-            logging.INFO, logger, "%(asctime)s - %(message)s", True, False
+            logging.INFO,
+            logger,
+            "%(asctime)s - %(message)s",
+            "%(message)s",
+            True,
+            False,
         )
 
         assert isinstance(output, StreamHandler)
@@ -137,7 +169,7 @@ class TestSetup:
 
     def test_inherit_format(_, logger, prex):
         logger = logger("test.logset.core.console.setup.inherit-format")
-        output = console.setup(logging.INFO, logger, None, True, False)
+        output = console.setup(logging.INFO, logger, None, "%(message)s", True, False)
 
         assert isinstance(output, StreamHandler)
         assert output.stream is sys.stderr
@@ -148,13 +180,14 @@ class TestSetup:
         assert logger.level == logging.INFO
         assert logger.propagate is False
 
-    def test_no_format(_, base_logger):
+    def test_fallback_format(_, base_logger):
         logger = base_logger("test.logset.core.console.setup.no-format")
-        output = console.setup(logging.INFO, logger, None, True, False)
+        output = console.setup(logging.INFO, logger, None, "%(message)s", True, False)
 
         assert isinstance(output, StreamHandler)
         assert output.stream is sys.stderr
-        assert output.formatter is None
+        assert isinstance(output.formatter, Formatter)
+        assert output.formatter._fmt == "%(message)s"
         assert output.level == logging.INFO
 
         assert logger.handlers == [output]
@@ -163,7 +196,7 @@ class TestSetup:
 
     def test_clear_existing(_, logger, prex):
         logger = logger("test.logset.core.console.setup.clear")
-        output = console.setup(logging.INFO, logger, None, True, False)
+        output = console.setup(logging.INFO, logger, None, "%(message)s", True, False)
 
         assert isinstance(output, StreamHandler)
         assert output.stream is sys.stderr
@@ -176,7 +209,7 @@ class TestSetup:
 
     def test_no_clear_existing(_, logger, prex):
         logger = logger("test.logset.core.console.setup.no-clear")
-        output = console.setup(logging.INFO, logger, None, False, False)
+        output = console.setup(logging.INFO, logger, None, "%(message)s", False, False)
 
         assert isinstance(output, StreamHandler)
         assert output.stream is sys.stderr
@@ -189,11 +222,12 @@ class TestSetup:
 
     def test_propagate(_, base_logger):
         logger = base_logger("test.logset.core.console.setup.propagate")
-        output = console.setup(logging.INFO, logger, None, True, True)
+        output = console.setup(logging.INFO, logger, None, "%(message)s", True, True)
 
         assert isinstance(output, StreamHandler)
         assert output.stream is sys.stderr
-        assert output.formatter is None
+        assert isinstance(output.formatter, Formatter)
+        assert output.formatter._fmt == "%(message)s"
         assert output.level == logging.INFO
 
         assert logger.handlers == [output]

@@ -6,6 +6,7 @@ Release Notes
 
 * Added a ``make_parent`` option to file commands to optionally create log parent folders
 * Added a ``delay`` option to file commands to control when the log file is created
+* Added a ``fallback_format`` option to specify the log format when the format is neither provided nor inherited
 
 1.0.0
 -----

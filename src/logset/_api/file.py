@@ -28,6 +28,7 @@ def debug(
     path: str | Path,
     format: str | Formatter | None = None,
     *,
+    fallback_format: str | Formatter = "%(message)s",
     rotate_bytes: int | None = None,
     rotate_when: str | None = None,
     rotate_interval: int = 1,
@@ -54,15 +55,17 @@ def debug(
     (which rotates after a fixed time interval).
 
     debug(..., format)
-    Optionally specifies the format to use for log messages. The format may either be
-    a %-style logging format string, or a logging.Formatter object. Logging strings are
+    debug(..., format=None, *, fallback_format)
+    Use `format` to specify the format used for log messages. The format may be a
+    %-style logging format string, a logging.Formatter object. Logging strings are
     sufficient for most cases, but we note that advanced users can achieve more
     fine-grained control by using a logging.Formatter object.
 
-    If you do not provide a format and the logger has pre-existing handlers that target
+    If `format=None` (the default), and the logger has pre-existing handlers that target
     the same file, then the format will default to the format of the first such handler
-    that has a formatter. Otherwise, defaults to the logged message, equivalent to the
-    formatting string "%(message)s".
+    that has a formatter. If no such handler is found, the format will be set to the
+    value specified by `fallback_format`. By default, `fallback_format` is set to
+    the logged message, equivalent to the formatting string "%(message)s".
 
     debug(..., *, rotate_bytes)
     debug(..., *, rotate_when, rotate_interval)
@@ -104,8 +107,11 @@ def debug(
             to file at the DEBUG level
         path: The path to the file where messages should be written
         format: An optional %-style logging format string, or logging.Formatter object
-            used to set the format of logged messages. Defaults to the logged message,
-            or the format of the first pre-existing file handler with the same target
+            used to set the format of logged messages. Defaults to the format of the
+            first pre-existing handler that targets the same file and has a formatter,
+            or to fallback_format if no such handler exists.
+        fallback_format: The log format to use when `format` is not specified, and there
+            is no pre-existing handler that targets the same file and has a formatter
         rotate_bytes: A maximum file size (in bytes) for rotating log files
         rotate_when: The type of interval to use for timed rotation
         rotate_interval: The length of the interval for timed rotation. Defaults to 1
@@ -131,6 +137,7 @@ def debug(
         logger,
         path,
         format,
+        fallback_format,
         rotate_bytes,
         rotate_when,
         rotate_interval,
@@ -148,6 +155,7 @@ def info(
     path: str | Path,
     format: str | Formatter | None = None,
     *,
+    fallback_format: str | Formatter = "%(message)s",
     rotate_bytes: int | None = None,
     rotate_when: str | None = None,
     rotate_interval: int = 1,
@@ -174,15 +182,17 @@ def info(
     (which rotates after a fixed time interval).
 
     info(..., format)
-    Optionally specifies the format to use for log messages. The format may either be
-    a %-style logging format string, or a logging.Formatter object. Logging strings are
+    info(..., format=None, *, fallback_format)
+    Use `format` to specify the format used for log messages. The format may be a
+    %-style logging format string, a logging.Formatter object. Logging strings are
     sufficient for most cases, but we note that advanced users can achieve more
     fine-grained control by using a logging.Formatter object.
 
-    If you do not provide a format and the logger has pre-existing handlers that target
+    If `format=None` (the default), and the logger has pre-existing handlers that target
     the same file, then the format will default to the format of the first such handler
-    that has a formatter. Otherwise, defaults to the logged message, equivalent to the
-    formatting string "%(message)s".
+    that has a formatter. If no such handler is found, the format will be set to the
+    value specified by `fallback_format`. By default, `fallback_format` is set to
+    the logged message, equivalent to the formatting string "%(message)s".
 
     info(..., *, rotate_bytes)
     info(..., *, rotate_when, rotate_interval)
@@ -224,8 +234,11 @@ def info(
             to file at the INFO level
         path: The path to the file where messages should be written
         format: An optional %-style logging format string, or logging.Formatter object
-            used to set the format of logged messages. Defaults to the logged message,
-            or the format of the first pre-existing file handler with the same target
+            used to set the format of logged messages. Defaults to the format of the
+            first pre-existing handler that targets the same file and has a formatter,
+            or to fallback_format if no such handler exists.
+        fallback_format: The log format to use when `format` is not specified, and there
+            is no pre-existing handler that targets the same file and has a formatter
         rotate_bytes: A maximum file size (in bytes) for rotating log files
         rotate_when: The type of interval to use for timed rotation
         rotate_interval: The length of the interval for timed rotation. Defaults to 1
@@ -251,6 +264,7 @@ def info(
         logger,
         path,
         format,
+        fallback_format,
         rotate_bytes,
         rotate_when,
         rotate_interval,
@@ -268,6 +282,7 @@ def warning(
     path: str | Path,
     format: str | Formatter | None = None,
     *,
+    fallback_format: str | Formatter = "%(message)s",
     rotate_bytes: int | None = None,
     rotate_when: str | None = None,
     rotate_interval: int = 1,
@@ -294,15 +309,17 @@ def warning(
     (which rotates after a fixed time interval).
 
     warning(..., format)
-    Optionally specifies the format to use for log messages. The format may either be
-    a %-style logging format string, or a logging.Formatter object. Logging strings are
+    warning(..., format=None, *, fallback_format)
+    Use `format` to specify the format used for log messages. The format may be a
+    %-style logging format string, a logging.Formatter object. Logging strings are
     sufficient for most cases, but we note that advanced users can achieve more
     fine-grained control by using a logging.Formatter object.
 
-    If you do not provide a format and the logger has pre-existing handlers that target
+    If `format=None` (the default), and the logger has pre-existing handlers that target
     the same file, then the format will default to the format of the first such handler
-    that has a formatter. Otherwise, defaults to the logged message, equivalent to the
-    formatting string "%(message)s".
+    that has a formatter. If no such handler is found, the format will be set to the
+    value specified by `fallback_format`. By default, `fallback_format` is set to
+    the logged message, equivalent to the formatting string "%(message)s".
 
     warning(..., *, rotate_bytes)
     warning(..., *, rotate_when, rotate_interval)
@@ -344,8 +361,11 @@ def warning(
             to file at the WARNING level
         path: The path to the file where messages should be written
         format: An optional %-style logging format string, or logging.Formatter object
-            used to set the format of logged messages. Defaults to the logged message,
-            or the format of the first pre-existing file handler with the same target
+            used to set the format of logged messages. Defaults to the format of the
+            first pre-existing handler that targets the same file and has a formatter,
+            or to fallback_format if no such handler exists.
+        fallback_format: The log format to use when `format` is not specified, and there
+            is no pre-existing handler that targets the same file and has a formatter
         rotate_bytes: A maximum file size (in bytes) for rotating log files
         rotate_when: The type of interval to use for timed rotation
         rotate_interval: The length of the interval for timed rotation. Defaults to 1
@@ -371,6 +391,7 @@ def warning(
         logger,
         path,
         format,
+        fallback_format,
         rotate_bytes,
         rotate_when,
         rotate_interval,
@@ -388,6 +409,7 @@ def error(
     path: str | Path,
     format: str | Formatter | None = None,
     *,
+    fallback_format: str | Formatter = "%(message)s",
     rotate_bytes: int | None = None,
     rotate_when: str | None = None,
     rotate_interval: int = 1,
@@ -414,15 +436,17 @@ def error(
     (which rotates after a fixed time interval).
 
     error(..., format)
-    Optionally specifies the format to use for log messages. The format may either be
-    a %-style logging format string, or a logging.Formatter object. Logging strings are
+    error(..., format=None, *, fallback_format)
+    Use `format` to specify the format used for log messages. The format may be a
+    %-style logging format string, a logging.Formatter object. Logging strings are
     sufficient for most cases, but we note that advanced users can achieve more
     fine-grained control by using a logging.Formatter object.
 
-    If you do not provide a format and the logger has pre-existing handlers that target
+    If `format=None` (the default), and the logger has pre-existing handlers that target
     the same file, then the format will default to the format of the first such handler
-    that has a formatter. Otherwise, defaults to the logged message, equivalent to the
-    formatting string "%(message)s".
+    that has a formatter. If no such handler is found, the format will be set to the
+    value specified by `fallback_format`. By default, `fallback_format` is set to
+    the logged message, equivalent to the formatting string "%(message)s".
 
     error(..., *, rotate_bytes)
     error(..., *, rotate_when, rotate_interval)
@@ -464,8 +488,11 @@ def error(
             to file at the ERROR level
         path: The path to the file where messages should be written
         format: An optional %-style logging format string, or logging.Formatter object
-            used to set the format of logged messages. Defaults to the logged message,
-            or the format of the first pre-existing file handler with the same target
+            used to set the format of logged messages. Defaults to the format of the
+            first pre-existing handler that targets the same file and has a formatter,
+            or to fallback_format if no such handler exists.
+        fallback_format: The log format to use when `format` is not specified, and there
+            is no pre-existing handler that targets the same file and has a formatter
         rotate_bytes: A maximum file size (in bytes) for rotating log files
         rotate_when: The type of interval to use for timed rotation
         rotate_interval: The length of the interval for timed rotation. Defaults to 1
@@ -491,6 +518,7 @@ def error(
         logger,
         path,
         format,
+        fallback_format,
         rotate_bytes,
         rotate_when,
         rotate_interval,
@@ -508,6 +536,7 @@ def critical(
     path: str | Path,
     format: str | Formatter | None = None,
     *,
+    fallback_format: str | Formatter = "%(message)s",
     rotate_bytes: int | None = None,
     rotate_when: str | None = None,
     rotate_interval: int = 1,
@@ -534,15 +563,17 @@ def critical(
     (which rotates after a fixed time interval).
 
     critical(..., format)
-    Optionally specifies the format to use for log messages. The format may either be
-    a %-style logging format string, or a logging.Formatter object. Logging strings are
+    critical(..., format=None, *, fallback_format)
+    Use `format` to specify the format used for log messages. The format may be a
+    %-style logging format string, a logging.Formatter object. Logging strings are
     sufficient for most cases, but we note that advanced users can achieve more
     fine-grained control by using a logging.Formatter object.
 
-    If you do not provide a format and the logger has pre-existing handlers that target
+    If `format=None` (the default), and the logger has pre-existing handlers that target
     the same file, then the format will default to the format of the first such handler
-    that has a formatter. Otherwise, defaults to the logged message, equivalent to the
-    formatting string "%(message)s".
+    that has a formatter. If no such handler is found, the format will be set to the
+    value specified by `fallback_format`. By default, `fallback_format` is set to
+    the logged message, equivalent to the formatting string "%(message)s".
 
     critical(..., *, rotate_bytes)
     critical(..., *, rotate_when, rotate_interval)
@@ -584,8 +615,11 @@ def critical(
             to file at the CRITICAL level
         path: The path to the file where messages should be written
         format: An optional %-style logging format string, or logging.Formatter object
-            used to set the format of logged messages. Defaults to the logged message,
-            or the format of the first pre-existing file handler with the same target
+            used to set the format of logged messages. Defaults to the format of the
+            first pre-existing handler that targets the same file and has a formatter,
+            or to fallback_format if no such handler exists.
+        fallback_format: The log format to use when `format` is not specified, and there
+            is no pre-existing handler that targets the same file and has a formatter
         rotate_bytes: A maximum file size (in bytes) for rotating log files
         rotate_when: The type of interval to use for timed rotation
         rotate_interval: The length of the interval for timed rotation. Defaults to 1
@@ -611,6 +645,7 @@ def critical(
         logger,
         path,
         format,
+        fallback_format,
         rotate_bytes,
         rotate_when,
         rotate_interval,

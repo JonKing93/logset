@@ -38,28 +38,25 @@ class TestDelay:
 
 
 class TestFormat:
-    def test_none(_):
-        output = _validate.format(None)
-        assert output is None
-
     def test_formatter(_):
         formatter = Formatter("%(asctime)s")
-        output = _validate.format(formatter)
+        output = _validate.format(formatter, "test format")
         assert output is formatter
 
-    @raises(ValueError, "Could not convert `format` string to logging.Formatter")
+    @raises(ValueError, "Could not convert `test format` string to logging.Formatter")
     def test_string_invalid(_):
-        _validate.format("%(a")
+        _validate.format("%(a", "test format")
 
     def test_string_valid(_):
         input = "%(asctime)s - %(message)s"
-        output = _validate.format(input)
+        output = _validate.format(input, "test format")
         assert isinstance(output, Formatter)
         assert output._fmt == input
 
-    @raises(TypeError, "`format` must be a string or logging.Formatter object")
-    def test_invalid_type(_):
-        _validate.format(5)
+    @raises(TypeError, "`test format` must be a string or logging.Formatter object")
+    @pytest.mark.parametrize("input", (5, None))
+    def test_invalid_type(_, input):
+        _validate.format(input, "test format")
 
 
 class TestLogger:
