@@ -26,7 +26,7 @@ The ``console`` module provides functions for setting up loggers that emit messa
 
 .. _logset.console.debug:
 
-.. py:function:: debug(logger, format, *, clear_existing=True, propagate=False)
+.. py:function:: debug(logger, format = None, *, fallback_format = "%(message)s", clear_existing=True, propagate=False)
 
     Sets up a logger to write to the console at the DEBUG level
 
@@ -43,10 +43,11 @@ The ``console`` module provides functions for setting up loggers that emit messa
         ::
 
             debug(..., format)
+            debug(..., format=None, *, fallback_format)
 
-        Optionally specifies the format to use for log messages. The format may either be a %-style `logging format string`_, or a `logging.Formatter <Formatter_>`_ object. Logging strings are sufficient for most cases, but we note that advanced users can achieve more fine-grained control by using a logging.Formatter object.
+        Use ``format`` to specify the format used for log messages. The format may be a %-style `logging format string`_, or a `logging.Formatter <Formatter_>`_ object. Logging strings are sufficient for most cases, but we note that advanced users can achieve more fine-grained control by using a logging.Formatter object.
 
-        If you do not provide a format and the logger has pre-existing sys.stderr StreamHandlers, then the format will default to the format of the first such handler that has a formatter. Otherwise, defaults to the logged message, equivalent to the formatting string ``"%(message)s"``.
+        If ``format=None`` (the default), and the logger has pre-existing sys.stderr StreamHandlers, then the format will default to the format of the first such handler that has a formatter. If no such handler is found, the format will be set to the value specified by ``fallback_format``. By default, ``fallback_format`` is set to the logged message, equivalent to the formatting string ``"%(message)s"``.
 
     .. dropdown:: Advanced Options
 
@@ -61,7 +62,8 @@ The ``console`` module provides functions for setting up loggers that emit messa
 
     :Args:
         * **logger** (*str | logging.Logger*) -- The name of a logger or `logging.Logger <Logger_>`_ object that should emit messages to the console at the `DEBUG level <levels_>`_.
-        * **format** (*str | logging.Formatter, optional*) -- An optional %-style `logging format string`_, or `logging.Formatter <Formatter_>`_ object used to set the format of logged messages. Defaults to the logged message, or to the formatter of the first pre-existing sys.stderr handler
+        * **format** (*str | logging.Formatter, optional*) -- An optional %-style `logging format string`_, or `logging.Formatter <Formatter_>`_ object used to set the format of logged messages. Defaults to the format of the first pre-existing sys.stderr StreamHandler with a formatter, or to ``fallback_format`` if no such handler exists.
+        * **fallback_format** (*str | logging.Formatter*) -- The log format used when ``format`` is not specified, and there is no pre-existing sys.stderr StreamHandler with a formatter
         * **clear_existing** (*bool*) -- True (default) to remove any pre-existing sys.stderr StreamHandlers. False to disable this behavior.
         * **propagate** (*bool*) -- True to allow this logger's events to `propagate <event propagation_>`_ to ancestor loggers. False (default) to prevent propagation.
 
@@ -72,7 +74,7 @@ The ``console`` module provides functions for setting up loggers that emit messa
 
 .. _logset.console.info:
 
-.. py:function:: info(logger, format, *, clear_existing=True, propagate=False)
+.. py:function:: info(logger, format = None, *, fallback_format = "%(message)s", clear_existing=True, propagate=False)
 
     Sets up a logger to write to the console at the INFO level
 
@@ -89,10 +91,11 @@ The ``console`` module provides functions for setting up loggers that emit messa
         ::
 
             info(..., format)
+            info(..., format=None, *, fallback_format)
 
-        Optionally specifies the format to use for log messages. The format may either be a %-style `logging format string`_, or a `logging.Formatter <Formatter_>`_ object. Logging strings are sufficient for most cases, but we note that advanced users can achieve more fine-grained control by using a logging.Formatter object.
+        Use ``format`` to specify the format used for log messages. The format may be a %-style `logging format string`_, or a `logging.Formatter <Formatter_>`_ object. Logging strings are sufficient for most cases, but we note that advanced users can achieve more fine-grained control by using a logging.Formatter object.
 
-        If you do not provide a format and the logger has pre-existing sys.stderr StreamHandlers, then the format will default to the format of the first such handler that has a formatter. Otherwise, defaults to the logged message, equivalent to the formatting string ``"%(message)s"``.
+        If ``format=None`` (the default), and the logger has pre-existing sys.stderr StreamHandlers, then the format will default to the format of the first such handler that has a formatter. If no such handler is found, the format will be set to the value specified by ``fallback_format``. By default, ``fallback_format`` is set to the logged message, equivalent to the formatting string ``"%(message)s"``.
 
     .. dropdown:: Advanced Options
 
@@ -107,7 +110,8 @@ The ``console`` module provides functions for setting up loggers that emit messa
 
     :Args:
         * **logger** (*str | logging.Logger*) -- The name of a logger or `logging.Logger <Logger_>`_ object that should emit messages to the console at the `INFO level <levels_>`_.
-        * **format** (*str | logging.Formatter, optional*) -- An optional %-style `logging format string`_, or `logging.Formatter <Formatter_>`_ object used to set the format of logged messages. Defaults to the logged message, or to the formatter of the first pre-existing sys.stderr handler
+        * **format** (*str | logging.Formatter, optional*) -- An optional %-style `logging format string`_, or `logging.Formatter <Formatter_>`_ object used to set the format of logged messages. Defaults to the format of the first pre-existing sys.stderr StreamHandler with a formatter, or to ``fallback_format`` if no such handler exists.
+        * **fallback_format** (*str | logging.Formatter*) -- The log format used when ``format`` is not specified, and there is no pre-existing sys.stderr StreamHandler with a formatter
         * **clear_existing** (*bool*) -- True (default) to remove any pre-existing sys.stderr StreamHandlers. False to disable this behavior.
         * **propagate** (*bool*) -- True to allow this logger's events to `propagate <event propagation_>`_ to ancestor loggers. False (default) to prevent propagation.
 
@@ -118,7 +122,7 @@ The ``console`` module provides functions for setting up loggers that emit messa
 
 .. _logset.console.warning:
 
-.. py:function:: warning(logger, format, *, clear_existing=True, propagate=False)
+.. py:function:: warning(logger, format = None, *, fallback_format = "%(message)s", clear_existing=True, propagate=False)
 
     Sets up a logger to write to the console at the WARNING level
 
@@ -135,10 +139,11 @@ The ``console`` module provides functions for setting up loggers that emit messa
         ::
 
             warning(..., format)
+            warning(..., format=None, *, fallback_format)
 
-        Optionally specifies the format to use for log messages. The format may either be a %-style `logging format string`_, or a `logging.Formatter <Formatter_>`_ object. Logging strings are sufficient for most cases, but we note that advanced users can achieve more fine-grained control by using a logging.Formatter object.
+        Use ``format`` to specify the format used for log messages. The format may be a %-style `logging format string`_, or a `logging.Formatter <Formatter_>`_ object. Logging strings are sufficient for most cases, but we note that advanced users can achieve more fine-grained control by using a logging.Formatter object.
 
-        If you do not provide a format and the logger has pre-existing sys.stderr StreamHandlers, then the format will default to the format of the first such handler that has a formatter. Otherwise, defaults to the logged message, equivalent to the formatting string ``"%(message)s"``.
+        If ``format=None`` (the default), and the logger has pre-existing sys.stderr StreamHandlers, then the format will default to the format of the first such handler that has a formatter. If no such handler is found, the format will be set to the value specified by ``fallback_format``. By default, ``fallback_format`` is set to the logged message, equivalent to the formatting string ``"%(message)s"``.
 
     .. dropdown:: Advanced Options
 
@@ -153,7 +158,8 @@ The ``console`` module provides functions for setting up loggers that emit messa
 
     :Args:
         * **logger** (*str | logging.Logger*) -- The name of a logger or `logging.Logger <Logger_>`_ object that should emit messages to the console at the `WARNING level <levels_>`_.
-        * **format** (*str | logging.Formatter, optional*) -- An optional %-style `logging format string`_, or `logging.Formatter <Formatter_>`_ object used to set the format of logged messages. Defaults to the logged message, or to the formatter of the first pre-existing sys.stderr handler
+        * **format** (*str | logging.Formatter, optional*) -- An optional %-style `logging format string`_, or `logging.Formatter <Formatter_>`_ object used to set the format of logged messages. Defaults to the format of the first pre-existing sys.stderr StreamHandler with a formatter, or to ``fallback_format`` if no such handler exists.
+        * **fallback_format** (*str | logging.Formatter*) -- The log format used when ``format`` is not specified, and there is no pre-existing sys.stderr StreamHandler with a formatter
         * **clear_existing** (*bool*) -- True (default) to remove any pre-existing sys.stderr StreamHandlers. False to disable this behavior.
         * **propagate** (*bool*) -- True to allow this logger's events to `propagate <event propagation_>`_ to ancestor loggers. False (default) to prevent propagation.
 
@@ -164,7 +170,7 @@ The ``console`` module provides functions for setting up loggers that emit messa
 
 .. _logset.console.error:
 
-.. py:function:: error(logger, format, *, clear_existing=True, propagate=False)
+.. py:function:: error(logger, format = None, *, fallback_format = "%(message)s", clear_existing=True, propagate=False)
 
     Sets up a logger to write to the console at the ERROR level
 
@@ -181,10 +187,11 @@ The ``console`` module provides functions for setting up loggers that emit messa
         ::
 
             error(..., format)
+            error(..., format=None, *, fallback_format)
 
-        Optionally specifies the format to use for log messages. The format may either be a %-style `logging format string`_, or a `logging.Formatter <Formatter_>`_ object. Logging strings are sufficient for most cases, but we note that advanced users can achieve more fine-grained control by using a logging.Formatter object.
+        Use ``format`` to specify the format used for log messages. The format may be a %-style `logging format string`_, or a `logging.Formatter <Formatter_>`_ object. Logging strings are sufficient for most cases, but we note that advanced users can achieve more fine-grained control by using a logging.Formatter object.
 
-        If you do not provide a format and the logger has pre-existing sys.stderr StreamHandlers, then the format will default to the format of the first such handler that has a formatter. Otherwise, defaults to the logged message, equivalent to the formatting string ``"%(message)s"``.
+        If ``format=None`` (the default), and the logger has pre-existing sys.stderr StreamHandlers, then the format will default to the format of the first such handler that has a formatter. If no such handler is found, the format will be set to the value specified by ``fallback_format``. By default, ``fallback_format`` is set to the logged message, equivalent to the formatting string ``"%(message)s"``.
 
     .. dropdown:: Advanced Options
 
@@ -199,7 +206,8 @@ The ``console`` module provides functions for setting up loggers that emit messa
 
     :Args:
         * **logger** (*str | logging.Logger*) -- The name of a logger or `logging.Logger <Logger_>`_ object that should emit messages to the console at the `ERROR level <levels_>`_.
-        * **format** (*str | logging.Formatter, optional*) -- An optional %-style `logging format string`_, or `logging.Formatter <Formatter_>`_ object used to set the format of logged messages. Defaults to the logged message, or to the formatter of the first pre-existing sys.stderr handler
+        * **format** (*str | logging.Formatter, optional*) -- An optional %-style `logging format string`_, or `logging.Formatter <Formatter_>`_ object used to set the format of logged messages. Defaults to the format of the first pre-existing sys.stderr StreamHandler with a formatter, or to ``fallback_format`` if no such handler exists.
+        * **fallback_format** (*str | logging.Formatter*) -- The log format used when ``format`` is not specified, and there is no pre-existing sys.stderr StreamHandler with a formatter
         * **clear_existing** (*bool*) -- True (default) to remove any pre-existing sys.stderr StreamHandlers. False to disable this behavior.
         * **propagate** (*bool*) -- True to allow this logger's events to `propagate <event propagation_>`_ to ancestor loggers. False (default) to prevent propagation.
 
@@ -210,7 +218,7 @@ The ``console`` module provides functions for setting up loggers that emit messa
 
 .. _logset.console.critical:
 
-.. py:function:: critical(logger, format, *, clear_existing=True, propagate=False)
+.. py:function:: critical(logger, format = None, *, fallback_format = "%(message)s", clear_existing=True, propagate=False)
 
     Sets up a logger to write to the console at the CRITICAL level
 
@@ -227,10 +235,11 @@ The ``console`` module provides functions for setting up loggers that emit messa
         ::
 
             critical(..., format)
+            critical(..., format=None, *, fallback_format)
 
-        Optionally specifies the format to use for log messages. The format may either be a %-style `logging format string`_, or a `logging.Formatter <Formatter_>`_ object. Logging strings are sufficient for most cases, but we note that advanced users can achieve more fine-grained control by using a logging.Formatter object.
+        Use ``format`` to specify the format used for log messages. The format may be a %-style `logging format string`_, or a `logging.Formatter <Formatter_>`_ object. Logging strings are sufficient for most cases, but we note that advanced users can achieve more fine-grained control by using a logging.Formatter object.
 
-        If you do not provide a format and the logger has pre-existing sys.stderr StreamHandlers, then the format will default to the format of the first such handler that has a formatter. Otherwise, defaults to the logged message, equivalent to the formatting string ``"%(message)s"``.
+        If ``format=None`` (the default), and the logger has pre-existing sys.stderr StreamHandlers, then the format will default to the format of the first such handler that has a formatter. If no such handler is found, the format will be set to the value specified by ``fallback_format``. By default, ``fallback_format`` is set to the logged message, equivalent to the formatting string ``"%(message)s"``.
 
     .. dropdown:: Advanced Options
 
@@ -245,7 +254,8 @@ The ``console`` module provides functions for setting up loggers that emit messa
 
     :Args:
         * **logger** (*str | logging.Logger*) -- The name of a logger or `logging.Logger <Logger_>`_ object that should emit messages to the console at the `CRITICAL level <levels_>`_.
-        * **format** (*str | logging.Formatter, optional*) -- An optional %-style `logging format string`_, or `logging.Formatter <Formatter_>`_ object used to set the format of logged messages. Defaults to the logged message, or to the formatter of the first pre-existing sys.stderr handler
+        * **format** (*str | logging.Formatter, optional*) -- An optional %-style `logging format string`_, or `logging.Formatter <Formatter_>`_ object used to set the format of logged messages. Defaults to the format of the first pre-existing sys.stderr StreamHandler with a formatter, or to ``fallback_format`` if no such handler exists.
+        * **fallback_format** (*str | logging.Formatter*) -- The log format used when ``format`` is not specified, and there is no pre-existing sys.stderr StreamHandler with a formatter
         * **clear_existing** (*bool*) -- True (default) to remove any pre-existing sys.stderr StreamHandlers. False to disable this behavior.
         * **propagate** (*bool*) -- True to allow this logger's events to `propagate <event propagation_>`_ to ancestor loggers. False (default) to prevent propagation.
 
@@ -266,7 +276,7 @@ The ``file`` module provides functions for setting up loggers that write logs to
 
 .. _logset.file.debug:
 
-.. py:function:: debug(logger, path, format, *, rotate_bytes=None, rotate_when=None, rotate_interval=1, backup_count=1, clear_existing=True, propagate=False, **handler_kwargs)
+.. py:function:: debug(logger, path, format = None, *, fallback_format = "%(message)s", rotate_bytes=None, rotate_when=None, rotate_interval=1, backup_count=1, make_parents=False, delay=False, clear_existing=True, propagate=False, **handler_kwargs)
 
     Sets up a logger to write to file at the DEBUG level
 
@@ -283,10 +293,11 @@ The ``file`` module provides functions for setting up loggers that write logs to
         ::
 
             debug(..., format)
+            debug(..., format=None, *, fallback_format)
 
-        Optionally specifies the format to use for log messages. The format may either be a %-style `logging format string`_, or a `logging.Formatter <Formatter_>`_ object. Logging strings are sufficient for most cases, but we note that advanced users can achieve more fine-grained control by using a logging.Formatter object.
+        Use ``format`` to specify the format used for log messages. The format may be a %-style `logging format string`_, or a `logging.Formatter <Formatter_>`_ object. Logging strings are sufficient for most cases, but we note that advanced users can achieve more fine-grained control by using a logging.Formatter object.
 
-        If you do not provide a format and the logger has pre-existing handlers that target the same file, then the format will default to the format of the first such handler that has a formatter. Otherwise, defaults to the logged message, equivalent to the formatting string ``"%(message)s"``.
+        If ``format=None`` (the default), and the logger has pre-existing handlers that target the same file, then the format will default to the format of the first such handler that has a formatter. If no such handler is found, the format will be set to the value specified by ``fallback_format``. By default, ``fallback_format`` is set to the logged message, equivalent to the formatting string ``"%(message)s"``.
 
     .. dropdown:: Rotating Files
 
@@ -297,6 +308,17 @@ The ``file`` module provides functions for setting up loggers that write logs to
             debug(..., *, backup_count)
 
         Options for implementing rotating file logs. Setting ``rotate_bytes`` will add a `RotatingFileHandler`_ to the logger (as opposed to a basic FileHandler). The log file will rotate after the file size reaches the indicated number of bytes. Alternatively, use ``rotate_when`` and ``rotate_interval`` to use a `TimedRotatingFileHandler`_, which will rotate the log file on the specified interval. (Refer to the `TimedRotatingFileHandler docs <TimedRotatingFileHandler_>`_ for supported options). For either type of rotating file log, use ``backup_count`` to specify the number of backup file logs that should be saved after rotation.
+
+    .. dropdown:: File Creation
+
+        ::
+
+            debug(..., *, make_parents=True)
+            debug(..., *, delay=True)
+
+        Options for creating the log file. By default, raises a FileNotFoundError if the log file parent folder does not exist. Set ``make_parents=True`` to create the parent folder as needed.
+
+        Use ``delay`` to control when the log file is created. By default, opens/creates the log file immediately. Set ``delay = True`` to defer opening/creating the log file until the first message is emitted.
 
     .. dropdown:: Advanced Options
 
@@ -320,7 +342,8 @@ The ``file`` module provides functions for setting up loggers that write logs to
     :Args:
         * **logger** (*str | logging.Logger*) -- The name of a logger or `logging.Logger <Logger_>`_ object that should write messages to file at the `DEBUG level <levels_>`_
         * **path** (*str | pathlib.Path*) -- The path to the file where messages should be written
-        * **format** (*str | logging.Formatter, optional*) -- An optional %-style `logging format string`_, or `logging.Formatter <Formatter_>`_ object used to set the format of logged messages. Defaults to the logged message, or the format of the first pre-existing file handler with the same target
+        * **format** (*str | logging.Formatter, optional*) -- An optional %-style `logging format string`_, or `logging.Formatter <Formatter_>`_ object used to set the format of logged messages. Defaults to the format of the first pre-existing handler that targets the same file and has a formatter, or to ``fallback_format`` if no such handler exists
+        * **fallback_format** (*str | logging.Formatter*) -- The log format to use when ``format`` is not specified, and there is not pre-existing handler that targets the same file and has a formatter
         * **rotate_bytes** (*int*) -- A maximum file size (in bytes) for rotating log files
         * **rotate_when** (*str*) -- The type of interval to use for timed rotation
         * **rotate_interval** (*int*) -- The length of the interval for timed rotation. Defaults to 1
@@ -335,7 +358,7 @@ The ``file`` module provides functions for setting up loggers that write logs to
 
 .. _logset.file.info:
 
-.. py:function:: info(logger, path, format, *, rotate_bytes=None, rotate_when=None, rotate_interval=1, backup_count=1, clear_existing=True, propagate=False, **handler_kwargs)
+.. py:function:: info(logger, path, format = None, *, fallback_format = "%(message)s", rotate_bytes=None, rotate_when=None, rotate_interval=1, backup_count=1, make_parents=False, delay=False, clear_existing=True, propagate=False, **handler_kwargs)
 
     Sets up a logger to write to file at the INFO level
 
@@ -352,10 +375,11 @@ The ``file`` module provides functions for setting up loggers that write logs to
         ::
 
             info(..., format)
+            info(..., format=None, *, fallback_format)
 
-        Optionally specifies the format to use for log messages. The format may either be a %-style `logging format string`_, or a `logging.Formatter <Formatter_>`_ object. Logging strings are sufficient for most cases, but we note that advanced users can achieve more fine-grained control by using a logging.Formatter object.
+        Use ``format`` to specify the format used for log messages. The format may be a %-style `logging format string`_, or a `logging.Formatter <Formatter_>`_ object. Logging strings are sufficient for most cases, but we note that advanced users can achieve more fine-grained control by using a logging.Formatter object.
 
-        If you do not provide a format and the logger has pre-existing handlers that target the same file, then the format will default to the format of the first such handler that has a formatter. Otherwise, defaults to the logged message, equivalent to the formatting string ``"%(message)s"``.
+        If ``format=None`` (the default), and the logger has pre-existing handlers that target the same file, then the format will default to the format of the first such handler that has a formatter. If no such handler is found, the format will be set to the value specified by ``fallback_format``. By default, ``fallback_format`` is set to the logged message, equivalent to the formatting string ``"%(message)s"``.
 
     .. dropdown:: Rotating Files
 
@@ -366,6 +390,17 @@ The ``file`` module provides functions for setting up loggers that write logs to
             info(..., *, backup_count)
 
         Options for implementing rotating file logs. Setting ``rotate_bytes`` will add a `RotatingFileHandler`_ to the logger (as opposed to a basic FileHandler). The log file will rotate after the file size reaches the indicated number of bytes. Alternatively, use ``rotate_when`` and ``rotate_interval`` to use a `TimedRotatingFileHandler`_, which will rotate the log file on the specified interval. (Refer to the `TimedRotatingFileHandler docs <TimedRotatingFileHandler_>`_ for supported options). For either type of rotating file log, use ``backup_count`` to specify the number of backup file logs that should be saved after rotation.
+
+    .. dropdown:: File Creation
+
+        ::
+
+            info(..., *, make_parents=True)
+            info(..., *, delay=True)
+
+        Options for creating the log file. By default, raises a FileNotFoundError if the log file parent folder does not exist. Set ``make_parents=True`` to create the parent folder as needed.
+
+        Use ``delay`` to control when the log file is created. By default, opens/creates the log file immediately. Set ``delay = True`` to defer opening/creating the log file until the first message is emitted.
 
     .. dropdown:: Advanced Options
 
@@ -389,7 +424,8 @@ The ``file`` module provides functions for setting up loggers that write logs to
     :Args:
         * **logger** (*str | logging.Logger*) -- The name of a logger or `logging.Logger <Logger_>`_ object that should write messages to file at the `INFO level <levels_>`_
         * **path** (*str | pathlib.Path*) -- The path to the file where messages should be written
-        * **format** (*str | logging.Formatter, optional*) -- An optional %-style `logging format string`_, or `logging.Formatter <Formatter_>`_ object used to set the format of logged messages. Defaults to the logged message, or the format of the first pre-existing file handler with the same target
+        * **format** (*str | logging.Formatter, optional*) -- An optional %-style `logging format string`_, or `logging.Formatter <Formatter_>`_ object used to set the format of logged messages. Defaults to the format of the first pre-existing handler that targets the same file and has a formatter, or to ``fallback_format`` if no such handler exists
+        * **fallback_format** (*str | logging.Formatter*) -- The log format to use when ``format`` is not specified, and there is not pre-existing handler that targets the same file and has a formatter
         * **rotate_bytes** (*int*) -- A maximum file size (in bytes) for rotating log files
         * **rotate_when** (*str*) -- The type of interval to use for timed rotation
         * **rotate_interval** (*int*) -- The length of the interval for timed rotation. Defaults to 1
@@ -404,7 +440,7 @@ The ``file`` module provides functions for setting up loggers that write logs to
 
 .. _logset.file.warning:
 
-.. py:function:: warning(logger, path, format, *, rotate_bytes=None, rotate_when=None, rotate_interval=1, backup_count=1, clear_existing=True, propagate=False, **handler_kwargs)
+.. py:function:: warning(logger, path, format = None, *, fallback_format = "%(message)s", rotate_bytes=None, rotate_when=None, rotate_interval=1, backup_count=1, make_parents=False, delay=False, clear_existing=True, propagate=False, **handler_kwargs)
 
     Sets up a logger to write to file at the WARNING level
 
@@ -421,10 +457,11 @@ The ``file`` module provides functions for setting up loggers that write logs to
         ::
 
             warning(..., format)
+            warning(..., format=None, *, fallback_format)
 
-        Optionally specifies the format to use for log messages. The format may either be a %-style `logging format string`_, or a `logging.Formatter <Formatter_>`_ object. Logging strings are sufficient for most cases, but we note that advanced users can achieve more fine-grained control by using a logging.Formatter object.
+        Use ``format`` to specify the format used for log messages. The format may be a %-style `logging format string`_, or a `logging.Formatter <Formatter_>`_ object. Logging strings are sufficient for most cases, but we note that advanced users can achieve more fine-grained control by using a logging.Formatter object.
 
-        If you do not provide a format and the logger has pre-existing handlers that target the same file, then the format will default to the format of the first such handler that has a formatter. Otherwise, defaults to the logged message, equivalent to the formatting string ``"%(message)s"``.
+        If ``format=None`` (the default), and the logger has pre-existing handlers that target the same file, then the format will default to the format of the first such handler that has a formatter. If no such handler is found, the format will be set to the value specified by ``fallback_format``. By default, ``fallback_format`` is set to the logged message, equivalent to the formatting string ``"%(message)s"``.
 
     .. dropdown:: Rotating Files
 
@@ -435,6 +472,17 @@ The ``file`` module provides functions for setting up loggers that write logs to
             warning(..., *, backup_count)
 
         Options for implementing rotating file logs. Setting ``rotate_bytes`` will add a `RotatingFileHandler`_ to the logger (as opposed to a basic FileHandler). The log file will rotate after the file size reaches the indicated number of bytes. Alternatively, use ``rotate_when`` and ``rotate_interval`` to use a `TimedRotatingFileHandler`_, which will rotate the log file on the specified interval. (Refer to the `TimedRotatingFileHandler docs <TimedRotatingFileHandler_>`_ for supported options). For either type of rotating file log, use ``backup_count`` to specify the number of backup file logs that should be saved after rotation.
+
+    .. dropdown:: File Creation
+
+        ::
+
+            warning(..., *, make_parents=True)
+            warning(..., *, delay=True)
+
+        Options for creating the log file. By default, raises a FileNotFoundError if the log file parent folder does not exist. Set ``make_parents=True`` to create the parent folder as needed.
+
+        Use ``delay`` to control when the log file is created. By default, opens/creates the log file immediately. Set ``delay = True`` to defer opening/creating the log file until the first message is emitted.
 
     .. dropdown:: Advanced Options
 
@@ -458,7 +506,8 @@ The ``file`` module provides functions for setting up loggers that write logs to
     :Args:
         * **logger** (*str | logging.Logger*) -- The name of a logger or `logging.Logger <Logger_>`_ object that should write messages to file at the `WARNING level <levels_>`_
         * **path** (*str | pathlib.Path*) -- The path to the file where messages should be written
-        * **format** (*str | logging.Formatter, optional*) -- An optional %-style `logging format string`_, or `logging.Formatter <Formatter_>`_ object used to set the format of logged messages. Defaults to the logged message, or the format of the first pre-existing file handler with the same target
+        * **format** (*str | logging.Formatter, optional*) -- An optional %-style `logging format string`_, or `logging.Formatter <Formatter_>`_ object used to set the format of logged messages. Defaults to the format of the first pre-existing handler that targets the same file and has a formatter, or to ``fallback_format`` if no such handler exists
+        * **fallback_format** (*str | logging.Formatter*) -- The log format to use when ``format`` is not specified, and there is not pre-existing handler that targets the same file and has a formatter
         * **rotate_bytes** (*int*) -- A maximum file size (in bytes) for rotating log files
         * **rotate_when** (*str*) -- The type of interval to use for timed rotation
         * **rotate_interval** (*int*) -- The length of the interval for timed rotation. Defaults to 1
@@ -473,7 +522,7 @@ The ``file`` module provides functions for setting up loggers that write logs to
 
 .. _logset.file.error:
 
-.. py:function:: error(logger, path, format, *, rotate_bytes=None, rotate_when=None, rotate_interval=1, backup_count=1, clear_existing=True, propagate=False, **handler_kwargs)
+.. py:function:: error(logger, path, format = None, *, fallback_format = "%(message)s", rotate_bytes=None, rotate_when=None, rotate_interval=1, backup_count=1, make_parents=False, delay=False, clear_existing=True, propagate=False, **handler_kwargs)
 
     Sets up a logger to write to file at the ERROR level
 
@@ -490,10 +539,11 @@ The ``file`` module provides functions for setting up loggers that write logs to
         ::
 
             error(..., format)
+            error(..., format=None, *, fallback_format)
 
-        Optionally specifies the format to use for log messages. The format may either be a %-style `logging format string`_, or a `logging.Formatter <Formatter_>`_ object. Logging strings are sufficient for most cases, but we note that advanced users can achieve more fine-grained control by using a logging.Formatter object.
+        Use ``format`` to specify the format used for log messages. The format may be a %-style `logging format string`_, or a `logging.Formatter <Formatter_>`_ object. Logging strings are sufficient for most cases, but we note that advanced users can achieve more fine-grained control by using a logging.Formatter object.
 
-        If you do not provide a format and the logger has pre-existing handlers that target the same file, then the format will default to the format of the first such handler that has a formatter. Otherwise, defaults to the logged message, equivalent to the formatting string ``"%(message)s"``.
+        If ``format=None`` (the default), and the logger has pre-existing handlers that target the same file, then the format will default to the format of the first such handler that has a formatter. If no such handler is found, the format will be set to the value specified by ``fallback_format``. By default, ``fallback_format`` is set to the logged message, equivalent to the formatting string ``"%(message)s"``.
 
     .. dropdown:: Rotating Files
 
@@ -504,6 +554,17 @@ The ``file`` module provides functions for setting up loggers that write logs to
             error(..., *, backup_count)
 
         Options for implementing rotating file logs. Setting ``rotate_bytes`` will add a `RotatingFileHandler`_ to the logger (as opposed to a basic FileHandler). The log file will rotate after the file size reaches the indicated number of bytes. Alternatively, use ``rotate_when`` and ``rotate_interval`` to use a `TimedRotatingFileHandler`_, which will rotate the log file on the specified interval. (Refer to the `TimedRotatingFileHandler docs <TimedRotatingFileHandler_>`_ for supported options). For either type of rotating file log, use ``backup_count`` to specify the number of backup file logs that should be saved after rotation.
+
+    .. dropdown:: File Creation
+
+        ::
+
+            error(..., *, make_parents=True)
+            error(..., *, delay=True)
+
+        Options for creating the log file. By default, raises a FileNotFoundError if the log file parent folder does not exist. Set ``make_parents=True`` to create the parent folder as needed.
+
+        Use ``delay`` to control when the log file is created. By default, opens/creates the log file immediately. Set ``delay = True`` to defer opening/creating the log file until the first message is emitted.
 
     .. dropdown:: Advanced Options
 
@@ -527,7 +588,8 @@ The ``file`` module provides functions for setting up loggers that write logs to
     :Args:
         * **logger** (*str | logging.Logger*) -- The name of a logger or `logging.Logger <Logger_>`_ object that should write messages to file at the `ERROR level <levels_>`_
         * **path** (*str | pathlib.Path*) -- The path to the file where messages should be written
-        * **format** (*str | logging.Formatter, optional*) -- An optional %-style `logging format string`_, or `logging.Formatter <Formatter_>`_ object used to set the format of logged messages. Defaults to the logged message, or the format of the first pre-existing file handler with the same target
+        * **format** (*str | logging.Formatter, optional*) -- An optional %-style `logging format string`_, or `logging.Formatter <Formatter_>`_ object used to set the format of logged messages. Defaults to the format of the first pre-existing handler that targets the same file and has a formatter, or to ``fallback_format`` if no such handler exists
+        * **fallback_format** (*str | logging.Formatter*) -- The log format to use when ``format`` is not specified, and there is not pre-existing handler that targets the same file and has a formatter
         * **rotate_bytes** (*int*) -- A maximum file size (in bytes) for rotating log files
         * **rotate_when** (*str*) -- The type of interval to use for timed rotation
         * **rotate_interval** (*int*) -- The length of the interval for timed rotation. Defaults to 1
@@ -542,7 +604,7 @@ The ``file`` module provides functions for setting up loggers that write logs to
 
 .. _logset.file.critical:
 
-.. py:function:: critical(logger, path, format, *, rotate_bytes=None, rotate_when=None, rotate_interval=1, backup_count=1, clear_existing=True, propagate=False, **handler_kwargs)
+.. py:function:: critical(logger, path, format = None, *, fallback_format = "%(message)s", rotate_bytes=None, rotate_when=None, rotate_interval=1, backup_count=1, make_parents=False, delay=False, clear_existing=True, propagate=False, **handler_kwargs)
 
     Sets up a logger to write to file at the CRITICAL level
 
@@ -559,10 +621,11 @@ The ``file`` module provides functions for setting up loggers that write logs to
         ::
 
             critical(..., format)
+            critical(..., format=None, *, fallback_format)
 
-        Optionally specifies the format to use for log messages. The format may either be a %-style `logging format string`_, or a `logging.Formatter <Formatter_>`_ object. Logging strings are sufficient for most cases, but we note that advanced users can achieve more fine-grained control by using a logging.Formatter object.
+        Use ``format`` to specify the format used for log messages. The format may be a %-style `logging format string`_, or a `logging.Formatter <Formatter_>`_ object. Logging strings are sufficient for most cases, but we note that advanced users can achieve more fine-grained control by using a logging.Formatter object.
 
-        If you do not provide a format and the logger has pre-existing handlers that target the same file, then the format will default to the format of the first such handler that has a formatter. Otherwise, defaults to the logged message, equivalent to the formatting string ``"%(message)s"``.
+        If ``format=None`` (the default), and the logger has pre-existing handlers that target the same file, then the format will default to the format of the first such handler that has a formatter. If no such handler is found, the format will be set to the value specified by ``fallback_format``. By default, ``fallback_format`` is set to the logged message, equivalent to the formatting string ``"%(message)s"``.
 
     .. dropdown:: Rotating Files
 
@@ -573,6 +636,17 @@ The ``file`` module provides functions for setting up loggers that write logs to
             critical(..., *, backup_count)
 
         Options for implementing rotating file logs. Setting ``rotate_bytes`` will add a `RotatingFileHandler`_ to the logger (as opposed to a basic FileHandler). The log file will rotate after the file size reaches the indicated number of bytes. Alternatively, use ``rotate_when`` and ``rotate_interval`` to use a `TimedRotatingFileHandler`_, which will rotate the log file on the specified interval. (Refer to the `TimedRotatingFileHandler docs <TimedRotatingFileHandler_>`_ for supported options). For either type of rotating file log, use ``backup_count`` to specify the number of backup file logs that should be saved after rotation.
+
+    .. dropdown:: File Creation
+
+        ::
+
+            critical(..., *, make_parents=True)
+            critical(..., *, delay=True)
+
+        Options for creating the log file. By default, raises a FileNotFoundError if the log file parent folder does not exist. Set ``make_parents=True`` to create the parent folder as needed.
+
+        Use ``delay`` to control when the log file is created. By default, opens/creates the log file immediately. Set ``delay = True`` to defer opening/creating the log file until the first message is emitted.
 
     .. dropdown:: Advanced Options
 
@@ -596,11 +670,14 @@ The ``file`` module provides functions for setting up loggers that write logs to
     :Args:
         * **logger** (*str | logging.Logger*) -- The name of a logger or `logging.Logger <Logger_>`_ object that should write messages to file at the `CRITICAL level <levels_>`_
         * **path** (*str | pathlib.Path*) -- The path to the file where messages should be written
-        * **format** (*str | logging.Formatter, optional*) -- An optional %-style `logging format string`_, or `logging.Formatter <Formatter_>`_ object used to set the format of logged messages. Defaults to the logged message, or the format of the first pre-existing file handler with the same target
+        * **format** (*str | logging.Formatter, optional*) -- An optional %-style `logging format string`_, or `logging.Formatter <Formatter_>`_ object used to set the format of logged messages. Defaults to the format of the first pre-existing handler that targets the same file and has a formatter, or to ``fallback_format`` if no such handler exists
+        * **fallback_format** (*str | logging.Formatter*) -- The log format to use when ``format`` is not specified, and there is not pre-existing handler that targets the same file and has a formatter
         * **rotate_bytes** (*int*) -- A maximum file size (in bytes) for rotating log files
         * **rotate_when** (*str*) -- The type of interval to use for timed rotation
         * **rotate_interval** (*int*) -- The length of the interval for timed rotation. Defaults to 1
         * **backup_count** (*int*) -- The number of backup log files that should be preserved. Defaults to 1
+        * **make_parents** (*bool*) -- True to create any parent folders needed to hold the log file. False (default) to not create parent folders.
+        * **delay** (*bool*) -- True to delay creating the log file until the first message is emitted. False (default) to create the log file immediately.
         * **clear_existing** (*bool*) -- True (default) to remove any pre-existing handlers that target the same file. False to disable this behavior.
         * **propagate** (*bool*) -- True to allow this logger's events to propagate to ancestor loggers. False (default) to prevent propagation.
         * **\*\*handler_kwargs** (*Any*) -- Additional parameters passed to the constructor of the new `FileHandler`_, `RotatingFileHandler`_, or `TimedRotatingFileHandler`_ object.

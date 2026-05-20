@@ -22,12 +22,12 @@ def clear_existing(clear_existing: bool | Any) -> bool:
     return _validate.boolean(clear_existing, "clear_existing")
 
 
-def format(format: str | Formatter | None | Any) -> Formatter | None:
-    "Checks an input represents a formatter"
+def delay(delay: bool | Any) -> bool:
+    return _validate.boolean(delay, "delay")
 
-    # None is fine
-    if format is None:
-        return format
+
+def format(format: str | Formatter | Any, name: str) -> Formatter:
+    "Checks an input represents a formatter"
 
     # Formatter objects are valid
     if isinstance(format, Formatter):
@@ -39,12 +39,12 @@ def format(format: str | Formatter | None | Any) -> Formatter | None:
             return Formatter(format, style="%", validate=True)
         except ValueError as error:
             raise ValueError(
-                "Could not convert `format` string to logging.Formatter"
+                f"Could not convert `{name}` string to logging.Formatter"
             ) from error
 
     # Anything else is invalid
     else:
-        raise TypeError("`format` must be a string or logging.Formatter object")
+        raise TypeError(f"`{name}` must be a string or logging.Formatter object")
 
 
 def logger(logger: str | Logger | Any) -> Logger:
@@ -56,6 +56,10 @@ def logger(logger: str | Logger | Any) -> Logger:
         return getLogger(logger)
     else:
         raise TypeError("`logger` must be a string or logging.Logger object")
+
+
+def make_parents(make_parents: bool | Any) -> bool:
+    return _validate.boolean(make_parents, "make_parents")
 
 
 def path(path: str | Path | Any) -> Path:

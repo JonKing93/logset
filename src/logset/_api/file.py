@@ -28,10 +28,13 @@ def debug(
     path: str | Path,
     format: str | Formatter | None = None,
     *,
+    fallback_format: str | Formatter = "%(message)s",
     rotate_bytes: int | None = None,
     rotate_when: str | None = None,
     rotate_interval: int = 1,
     backup_count: int = 1,
+    make_parents: bool = False,
+    delay: bool = False,
     clear_existing: bool = True,
     propagate: bool = False,
     **handler_kwargs: Any,
@@ -52,15 +55,17 @@ def debug(
     (which rotates after a fixed time interval).
 
     debug(..., format)
-    Optionally specifies the format to use for log messages. The format may either be
-    a %-style logging format string, or a logging.Formatter object. Logging strings are
+    debug(..., format=None, *, fallback_format)
+    Use `format` to specify the format used for log messages. The format may be a
+    %-style logging format string, a logging.Formatter object. Logging strings are
     sufficient for most cases, but we note that advanced users can achieve more
     fine-grained control by using a logging.Formatter object.
 
-    If you do not provide a format and the logger has pre-existing handlers that target
+    If `format=None` (the default), and the logger has pre-existing handlers that target
     the same file, then the format will default to the format of the first such handler
-    that has a formatter. Otherwise, defaults to the logged message, equivalent to the
-    formatting string "%(message)s".
+    that has a formatter. If no such handler is found, the format will be set to the
+    value specified by `fallback_format`. By default, `fallback_format` is set to
+    the logged message, equivalent to the formatting string "%(message)s".
 
     debug(..., *, rotate_bytes)
     debug(..., *, rotate_when, rotate_interval)
@@ -73,6 +78,16 @@ def debug(
     (Refer to the TimedRotatingFileHandler docs for supported options). For either type
     of rotating file log, use `backup_count` to specify the number of backup file logs
     that should be saved after rotation.
+
+    debug(..., *, make_parents=True)
+    debug(..., *, delay=True)
+    Options for creating the log file. By default, raises a FileNotFoundError if the
+    log file parent folder does not exist. Set `make_parents=True` to create the parent
+    folder as needed.
+
+    Use `delay` to control when the log file is created. By default, creates the log
+    file immediately. Set `delay = True` to defer log file creation until the first
+    message is emitted.
 
     debug(..., *, clear_existing=False)
     debug(..., *, propagate=True)
@@ -92,13 +107,20 @@ def debug(
             to file at the DEBUG level
         path: The path to the file where messages should be written
         format: An optional %-style logging format string, or logging.Formatter object
-            used to set the format of logged messages. Defaults to the logged message,
-            or the format of the first pre-existing file handler with the same target
+            used to set the format of logged messages. Defaults to the format of the
+            first pre-existing handler that targets the same file and has a formatter,
+            or to fallback_format if no such handler exists.
+        fallback_format: The log format to use when `format` is not specified, and there
+            is no pre-existing handler that targets the same file and has a formatter
         rotate_bytes: A maximum file size (in bytes) for rotating log files
         rotate_when: The type of interval to use for timed rotation
         rotate_interval: The length of the interval for timed rotation. Defaults to 1
         backup_count: The number of backup log files that should be preserved.
             Defaults to 1
+        make_parents: True to create any parent folders needed to hold the log file.
+            False (default) to not create parent folders.
+        delay: True to delay creating the log file until the first message is emitted.
+            False (default) to create the log file immediately.
         clear_existing: True (default) to remove any pre-existing handlers that target
             the same file. False to disable this behavior.
         propagate: True to allow this logger's events to propagate to ancestor loggers.
@@ -115,10 +137,13 @@ def debug(
         logger,
         path,
         format,
+        fallback_format,
         rotate_bytes,
         rotate_when,
         rotate_interval,
         backup_count,
+        make_parents,
+        delay,
         clear_existing,
         propagate,
         **handler_kwargs,
@@ -130,10 +155,13 @@ def info(
     path: str | Path,
     format: str | Formatter | None = None,
     *,
+    fallback_format: str | Formatter = "%(message)s",
     rotate_bytes: int | None = None,
     rotate_when: str | None = None,
     rotate_interval: int = 1,
     backup_count: int = 1,
+    make_parents: bool = False,
+    delay: bool = False,
     clear_existing: bool = True,
     propagate: bool = False,
     **handler_kwargs: Any,
@@ -154,15 +182,17 @@ def info(
     (which rotates after a fixed time interval).
 
     info(..., format)
-    Optionally specifies the format to use for log messages. The format may either be
-    a %-style logging format string, or a logging.Formatter object. Logging strings are
+    info(..., format=None, *, fallback_format)
+    Use `format` to specify the format used for log messages. The format may be a
+    %-style logging format string, a logging.Formatter object. Logging strings are
     sufficient for most cases, but we note that advanced users can achieve more
     fine-grained control by using a logging.Formatter object.
 
-    If you do not provide a format and the logger has pre-existing handlers that target
+    If `format=None` (the default), and the logger has pre-existing handlers that target
     the same file, then the format will default to the format of the first such handler
-    that has a formatter. Otherwise, defaults to the logged message, equivalent to the
-    formatting string "%(message)s".
+    that has a formatter. If no such handler is found, the format will be set to the
+    value specified by `fallback_format`. By default, `fallback_format` is set to
+    the logged message, equivalent to the formatting string "%(message)s".
 
     info(..., *, rotate_bytes)
     info(..., *, rotate_when, rotate_interval)
@@ -175,6 +205,16 @@ def info(
     (Refer to the TimedRotatingFileHandler docs for supported options). For either type
     of rotating file log, use `backup_count` to specify the number of backup file logs
     that should be saved after rotation.
+
+    info(..., *, make_parents=True)
+    info(..., *, delay=True)
+    Options for creating the log file. By default, raises a FileNotFoundError if the
+    log file parent folder does not exist. Set `make_parents=True` to create the parent
+    folder as needed.
+
+    Use `delay` to control when the log file is created. By default, creates the log
+    file immediately. Set `delay = True` to defer log file creation until the first
+    message is emitted.
 
     info(..., *, clear_existing=False)
     info(..., *, propagate=True)
@@ -194,13 +234,20 @@ def info(
             to file at the INFO level
         path: The path to the file where messages should be written
         format: An optional %-style logging format string, or logging.Formatter object
-            used to set the format of logged messages. Defaults to the logged message,
-            or the format of the first pre-existing file handler with the same target
+            used to set the format of logged messages. Defaults to the format of the
+            first pre-existing handler that targets the same file and has a formatter,
+            or to fallback_format if no such handler exists.
+        fallback_format: The log format to use when `format` is not specified, and there
+            is no pre-existing handler that targets the same file and has a formatter
         rotate_bytes: A maximum file size (in bytes) for rotating log files
         rotate_when: The type of interval to use for timed rotation
         rotate_interval: The length of the interval for timed rotation. Defaults to 1
         backup_count: The number of backup log files that should be preserved.
             Defaults to 1
+        make_parents: True to create any parent folders needed to hold the log file.
+            False (default) to not create parent folders.
+        delay: True to delay creating the log file until the first message is emitted.
+            False (default) to create the log file immediately.
         clear_existing: True (default) to remove any pre-existing handlers that target
             the same file. False to disable this behavior.
         propagate: True to allow this logger's events to propagate to ancestor loggers.
@@ -217,10 +264,13 @@ def info(
         logger,
         path,
         format,
+        fallback_format,
         rotate_bytes,
         rotate_when,
         rotate_interval,
         backup_count,
+        make_parents,
+        delay,
         clear_existing,
         propagate,
         **handler_kwargs,
@@ -232,10 +282,13 @@ def warning(
     path: str | Path,
     format: str | Formatter | None = None,
     *,
+    fallback_format: str | Formatter = "%(message)s",
     rotate_bytes: int | None = None,
     rotate_when: str | None = None,
     rotate_interval: int = 1,
     backup_count: int = 1,
+    make_parents: bool = False,
+    delay: bool = False,
     clear_existing: bool = True,
     propagate: bool = False,
     **handler_kwargs: Any,
@@ -256,15 +309,17 @@ def warning(
     (which rotates after a fixed time interval).
 
     warning(..., format)
-    Optionally specifies the format to use for log messages. The format may either be
-    a %-style logging format string, or a logging.Formatter object. Logging strings are
+    warning(..., format=None, *, fallback_format)
+    Use `format` to specify the format used for log messages. The format may be a
+    %-style logging format string, a logging.Formatter object. Logging strings are
     sufficient for most cases, but we note that advanced users can achieve more
     fine-grained control by using a logging.Formatter object.
 
-    If you do not provide a format and the logger has pre-existing handlers that target
+    If `format=None` (the default), and the logger has pre-existing handlers that target
     the same file, then the format will default to the format of the first such handler
-    that has a formatter. Otherwise, defaults to the logged message, equivalent to the
-    formatting string "%(message)s".
+    that has a formatter. If no such handler is found, the format will be set to the
+    value specified by `fallback_format`. By default, `fallback_format` is set to
+    the logged message, equivalent to the formatting string "%(message)s".
 
     warning(..., *, rotate_bytes)
     warning(..., *, rotate_when, rotate_interval)
@@ -277,6 +332,16 @@ def warning(
     (Refer to the TimedRotatingFileHandler docs for supported options). For either type
     of rotating file log, use `backup_count` to specify the number of backup file logs
     that should be saved after rotation.
+
+    warning(..., *, make_parents=True)
+    warning(..., *, delay=True)
+    Options for creating the log file. By default, raises a FileNotFoundError if the
+    log file parent folder does not exist. Set `make_parents=True` to create the parent
+    folder as needed.
+
+    Use `delay` to control when the log file is created. By default, creates the log
+    file immediately. Set `delay = True` to defer log file creation until the first
+    message is emitted.
 
     warning(..., *, clear_existing=False)
     warning(..., *, propagate=True)
@@ -296,13 +361,20 @@ def warning(
             to file at the WARNING level
         path: The path to the file where messages should be written
         format: An optional %-style logging format string, or logging.Formatter object
-            used to set the format of logged messages. Defaults to the logged message,
-            or the format of the first pre-existing file handler with the same target
+            used to set the format of logged messages. Defaults to the format of the
+            first pre-existing handler that targets the same file and has a formatter,
+            or to fallback_format if no such handler exists.
+        fallback_format: The log format to use when `format` is not specified, and there
+            is no pre-existing handler that targets the same file and has a formatter
         rotate_bytes: A maximum file size (in bytes) for rotating log files
         rotate_when: The type of interval to use for timed rotation
         rotate_interval: The length of the interval for timed rotation. Defaults to 1
         backup_count: The number of backup log files that should be preserved.
             Defaults to 1
+        make_parents: True to create any parent folders needed to hold the log file.
+            False (default) to not create parent folders.
+        delay: True to delay creating the log file until the first message is emitted.
+            False (default) to create the log file immediately.
         clear_existing: True (default) to remove any pre-existing handlers that target
             the same file. False to disable this behavior.
         propagate: True to allow this logger's events to propagate to ancestor loggers.
@@ -319,10 +391,13 @@ def warning(
         logger,
         path,
         format,
+        fallback_format,
         rotate_bytes,
         rotate_when,
         rotate_interval,
         backup_count,
+        make_parents,
+        delay,
         clear_existing,
         propagate,
         **handler_kwargs,
@@ -334,10 +409,13 @@ def error(
     path: str | Path,
     format: str | Formatter | None = None,
     *,
+    fallback_format: str | Formatter = "%(message)s",
     rotate_bytes: int | None = None,
     rotate_when: str | None = None,
     rotate_interval: int = 1,
     backup_count: int = 1,
+    make_parents: bool = False,
+    delay: bool = False,
     clear_existing: bool = True,
     propagate: bool = False,
     **handler_kwargs: Any,
@@ -358,15 +436,17 @@ def error(
     (which rotates after a fixed time interval).
 
     error(..., format)
-    Optionally specifies the format to use for log messages. The format may either be
-    a %-style logging format string, or a logging.Formatter object. Logging strings are
+    error(..., format=None, *, fallback_format)
+    Use `format` to specify the format used for log messages. The format may be a
+    %-style logging format string, a logging.Formatter object. Logging strings are
     sufficient for most cases, but we note that advanced users can achieve more
     fine-grained control by using a logging.Formatter object.
 
-    If you do not provide a format and the logger has pre-existing handlers that target
+    If `format=None` (the default), and the logger has pre-existing handlers that target
     the same file, then the format will default to the format of the first such handler
-    that has a formatter. Otherwise, defaults to the logged message, equivalent to the
-    formatting string "%(message)s".
+    that has a formatter. If no such handler is found, the format will be set to the
+    value specified by `fallback_format`. By default, `fallback_format` is set to
+    the logged message, equivalent to the formatting string "%(message)s".
 
     error(..., *, rotate_bytes)
     error(..., *, rotate_when, rotate_interval)
@@ -379,6 +459,16 @@ def error(
     (Refer to the TimedRotatingFileHandler docs for supported options). For either type
     of rotating file log, use `backup_count` to specify the number of backup file logs
     that should be saved after rotation.
+
+    error(..., *, make_parents=True)
+    error(..., *, delay=True)
+    Options for creating the log file. By default, raises a FileNotFoundError if the
+    log file parent folder does not exist. Set `make_parents=True` to create the parent
+    folder as needed.
+
+    Use `delay` to control when the log file is created. By default, creates the log
+    file immediately. Set `delay = True` to defer log file creation until the first
+    message is emitted.
 
     error(..., *, clear_existing=False)
     error(..., *, propagate=True)
@@ -398,13 +488,20 @@ def error(
             to file at the ERROR level
         path: The path to the file where messages should be written
         format: An optional %-style logging format string, or logging.Formatter object
-            used to set the format of logged messages. Defaults to the logged message,
-            or the format of the first pre-existing file handler with the same target
+            used to set the format of logged messages. Defaults to the format of the
+            first pre-existing handler that targets the same file and has a formatter,
+            or to fallback_format if no such handler exists.
+        fallback_format: The log format to use when `format` is not specified, and there
+            is no pre-existing handler that targets the same file and has a formatter
         rotate_bytes: A maximum file size (in bytes) for rotating log files
         rotate_when: The type of interval to use for timed rotation
         rotate_interval: The length of the interval for timed rotation. Defaults to 1
         backup_count: The number of backup log files that should be preserved.
             Defaults to 1
+        make_parents: True to create any parent folders needed to hold the log file.
+            False (default) to not create parent folders.
+        delay: True to delay creating the log file until the first message is emitted.
+            False (default) to create the log file immediately.
         clear_existing: True (default) to remove any pre-existing handlers that target
             the same file. False to disable this behavior.
         propagate: True to allow this logger's events to propagate to ancestor loggers.
@@ -421,10 +518,13 @@ def error(
         logger,
         path,
         format,
+        fallback_format,
         rotate_bytes,
         rotate_when,
         rotate_interval,
         backup_count,
+        make_parents,
+        delay,
         clear_existing,
         propagate,
         **handler_kwargs,
@@ -436,10 +536,13 @@ def critical(
     path: str | Path,
     format: str | Formatter | None = None,
     *,
+    fallback_format: str | Formatter = "%(message)s",
     rotate_bytes: int | None = None,
     rotate_when: str | None = None,
     rotate_interval: int = 1,
     backup_count: int = 1,
+    make_parents: bool = False,
+    delay: bool = False,
     clear_existing: bool = True,
     propagate: bool = False,
     **handler_kwargs: Any,
@@ -460,15 +563,17 @@ def critical(
     (which rotates after a fixed time interval).
 
     critical(..., format)
-    Optionally specifies the format to use for log messages. The format may either be
-    a %-style logging format string, or a logging.Formatter object. Logging strings are
+    critical(..., format=None, *, fallback_format)
+    Use `format` to specify the format used for log messages. The format may be a
+    %-style logging format string, a logging.Formatter object. Logging strings are
     sufficient for most cases, but we note that advanced users can achieve more
     fine-grained control by using a logging.Formatter object.
 
-    If you do not provide a format and the logger has pre-existing handlers that target
+    If `format=None` (the default), and the logger has pre-existing handlers that target
     the same file, then the format will default to the format of the first such handler
-    that has a formatter. Otherwise, defaults to the logged message, equivalent to the
-    formatting string "%(message)s".
+    that has a formatter. If no such handler is found, the format will be set to the
+    value specified by `fallback_format`. By default, `fallback_format` is set to
+    the logged message, equivalent to the formatting string "%(message)s".
 
     critical(..., *, rotate_bytes)
     critical(..., *, rotate_when, rotate_interval)
@@ -481,6 +586,16 @@ def critical(
     (Refer to the TimedRotatingFileHandler docs for supported options). For either type
     of rotating file log, use `backup_count` to specify the number of backup file logs
     that should be saved after rotation.
+
+    critical(..., *, make_parents=True)
+    critical(..., *, delay=True)
+    Options for creating the log file. By default, raises a FileNotFoundError if the
+    log file parent folder does not exist. Set `make_parents=True` to create the parent
+    folder as needed.
+
+    Use `delay` to control when the log file is created. By default, creates the log
+    file immediately. Set `delay = True` to defer log file creation until the first
+    message is emitted.
 
     critical(..., *, clear_existing=False)
     critical(..., *, propagate=True)
@@ -500,13 +615,20 @@ def critical(
             to file at the CRITICAL level
         path: The path to the file where messages should be written
         format: An optional %-style logging format string, or logging.Formatter object
-            used to set the format of logged messages. Defaults to the logged message,
-            or the format of the first pre-existing file handler with the same target
+            used to set the format of logged messages. Defaults to the format of the
+            first pre-existing handler that targets the same file and has a formatter,
+            or to fallback_format if no such handler exists.
+        fallback_format: The log format to use when `format` is not specified, and there
+            is no pre-existing handler that targets the same file and has a formatter
         rotate_bytes: A maximum file size (in bytes) for rotating log files
         rotate_when: The type of interval to use for timed rotation
         rotate_interval: The length of the interval for timed rotation. Defaults to 1
         backup_count: The number of backup log files that should be preserved.
             Defaults to 1
+        make_parents: True to create any parent folders needed to hold the log file.
+            False (default) to not create parent folders.
+        delay: True to delay creating the log file until the first message is emitted.
+            False (default) to create the log file immediately.
         clear_existing: True (default) to remove any pre-existing handlers that target
             the same file. False to disable this behavior.
         propagate: True to allow this logger's events to propagate to ancestor loggers.
@@ -523,10 +645,13 @@ def critical(
         logger,
         path,
         format,
+        fallback_format,
         rotate_bytes,
         rotate_when,
         rotate_interval,
         backup_count,
+        make_parents,
+        delay,
         clear_existing,
         propagate,
         **handler_kwargs,

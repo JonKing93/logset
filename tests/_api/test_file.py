@@ -1,8 +1,9 @@
 import logging
-from logging import FileHandler
+from logging import FileHandler, Formatter
 from logging.handlers import RotatingFileHandler, TimedRotatingFileHandler
 
 import pytest
+from pytest_issues import raises
 
 from logset._api import file
 
@@ -71,17 +72,46 @@ class TestDebug:
         assert logger.level == logging.DEBUG
         assert logger.propagate is False
 
-    def test_format(_, logger, prex, log_path):
-        logger = logger("test.logset.api.file.debug.format")
-        output = file.debug(logger.name, log_path, "%(message)s")
+    def test_explicit_format(_, logger, prex, log_path):
+        logger = logger("test.logset.api.file.debug.explicit-format")
+        output = file.debug(logger.name, log_path, "%(asctime)s - %(message)s")
 
         assert isinstance(output, FileHandler)
         assert output.baseFilename == str(log_path)
         assert output.formatter is not prex[1].formatter
-        assert output.formatter._fmt == "%(message)s"
+        assert output.formatter._fmt == "%(asctime)s - %(message)s"
         assert output.level == logging.DEBUG
 
         assert logger.handlers == [prex[0], prex[4], output]
+        assert logger.level == logging.DEBUG
+        assert logger.propagate is False
+
+    def test_inherit_format(_, logger, prex, log_path):
+        logger = logger("test.logset.api.file.debug.inherit-format")
+        output = file.debug(logger.name, log_path)
+
+        assert isinstance(output, FileHandler)
+        assert output.baseFilename == str(log_path)
+        assert output.formatter is prex[1].formatter
+        assert output.level == logging.DEBUG
+
+        assert logger.handlers == [prex[0], prex[4], output]
+        assert logger.level == logging.DEBUG
+        assert logger.propagate is False
+
+    def test_fallback_format(_, base_logger, log_path):
+        logger = base_logger("test.logset.api.file.debug.fallback-format")
+        output = file.debug(
+            logger.name, log_path, fallback_format="%(asctime)s - %(message)s"
+        )
+
+        assert isinstance(output, FileHandler)
+        assert output.baseFilename == str(log_path)
+        assert isinstance(output.formatter, Formatter)
+        assert output.formatter._fmt == "%(asctime)s - %(message)s"
+
+        assert output.level == logging.DEBUG
+
         assert logger.level == logging.DEBUG
         assert logger.propagate is False
 
@@ -110,6 +140,50 @@ class TestDebug:
         assert logger.handlers == [prex[0], prex[4], output]
         assert logger.level == logging.DEBUG
         assert logger.propagate is True
+
+    def test_make_parents(_, logger, nested_log_path):
+        logger = logger("test.logset.api.file.debug.make-parents")
+        log_path = nested_log_path
+        assert not log_path.parent.exists()
+        output = file.debug(logger.name, log_path, make_parents=True)
+        assert log_path.parent.exists()
+
+        assert isinstance(output, FileHandler)
+        assert output.baseFilename == str(log_path)
+        assert output.level == logging.DEBUG
+
+        assert logger.level == logging.DEBUG
+
+    @raises(FileNotFoundError, "The log file parent directory does not exist")
+    def test_missing_parent(_, logger, nested_log_path):
+        logger = logger("test.logset.api.file.debug.missing-parents")
+        file.debug(logger.name, nested_log_path, make_parents=False)
+
+    def test_delay(_, logger, nested_log_path):
+        logger = logger("test.logset.api.file.debug.delay")
+        log_path = nested_log_path
+        assert not log_path.exists()
+        output = file.debug(logger.name, log_path, delay=True, make_parents=True)
+        assert not log_path.exists()
+
+        assert isinstance(output, FileHandler)
+        assert output.baseFilename == str(log_path)
+        assert output.level == logging.DEBUG
+
+        assert logger.level == logging.DEBUG
+
+    def test_no_delay(_, logger, nested_log_path):
+        logger = logger("test.logset.api.file.debug.no-delay")
+        log_path = nested_log_path
+        assert not log_path.exists()
+        output = file.debug(logger.name, log_path, delay=False, make_parents=True)
+        assert log_path.exists()
+
+        assert isinstance(output, FileHandler)
+        assert output.baseFilename == str(log_path)
+        assert output.level == logging.DEBUG
+
+        assert logger.level == logging.DEBUG
 
 
 class TestInfo:
@@ -159,17 +233,46 @@ class TestInfo:
         assert logger.level == logging.INFO
         assert logger.propagate is False
 
-    def test_format(_, logger, prex, log_path):
-        logger = logger("test.logset.api.file.info.format")
-        output = file.info(logger.name, log_path, "%(message)s")
+    def test_explicit_format(_, logger, prex, log_path):
+        logger = logger("test.logset.api.file.info.explicit-format")
+        output = file.info(logger.name, log_path, "%(asctime)s - %(message)s")
 
         assert isinstance(output, FileHandler)
         assert output.baseFilename == str(log_path)
         assert output.formatter is not prex[1].formatter
-        assert output.formatter._fmt == "%(message)s"
+        assert output.formatter._fmt == "%(asctime)s - %(message)s"
         assert output.level == logging.INFO
 
         assert logger.handlers == [prex[0], prex[4], output]
+        assert logger.level == logging.INFO
+        assert logger.propagate is False
+
+    def test_inherit_format(_, logger, prex, log_path):
+        logger = logger("test.logset.api.file.info.inherit-format")
+        output = file.info(logger.name, log_path)
+
+        assert isinstance(output, FileHandler)
+        assert output.baseFilename == str(log_path)
+        assert output.formatter is prex[1].formatter
+        assert output.level == logging.INFO
+
+        assert logger.handlers == [prex[0], prex[4], output]
+        assert logger.level == logging.INFO
+        assert logger.propagate is False
+
+    def test_fallback_format(_, base_logger, log_path):
+        logger = base_logger("test.logset.api.file.info.fallback-format")
+        output = file.info(
+            logger.name, log_path, fallback_format="%(asctime)s - %(message)s"
+        )
+
+        assert isinstance(output, FileHandler)
+        assert output.baseFilename == str(log_path)
+        assert isinstance(output.formatter, Formatter)
+        assert output.formatter._fmt == "%(asctime)s - %(message)s"
+
+        assert output.level == logging.INFO
+
         assert logger.level == logging.INFO
         assert logger.propagate is False
 
@@ -198,6 +301,50 @@ class TestInfo:
         assert logger.handlers == [prex[0], prex[4], output]
         assert logger.level == logging.INFO
         assert logger.propagate is True
+
+    def test_make_parents(_, logger, nested_log_path):
+        logger = logger("test.logset.api.file.info.make-parents")
+        log_path = nested_log_path
+        assert not log_path.parent.exists()
+        output = file.info(logger.name, log_path, make_parents=True)
+        assert log_path.parent.exists()
+
+        assert isinstance(output, FileHandler)
+        assert output.baseFilename == str(log_path)
+        assert output.level == logging.INFO
+
+        assert logger.level == logging.INFO
+
+    @raises(FileNotFoundError, "The log file parent directory does not exist")
+    def test_missing_parent(_, logger, nested_log_path):
+        logger = logger("test.logset.api.file.info.missing-parents")
+        file.info(logger.name, nested_log_path, make_parents=False)
+
+    def test_delay(_, logger, nested_log_path):
+        logger = logger("test.logset.api.file.info.delay")
+        log_path = nested_log_path
+        assert not log_path.exists()
+        output = file.info(logger.name, log_path, delay=True, make_parents=True)
+        assert not log_path.exists()
+
+        assert isinstance(output, FileHandler)
+        assert output.baseFilename == str(log_path)
+        assert output.level == logging.INFO
+
+        assert logger.level == logging.INFO
+
+    def test_no_delay(_, logger, nested_log_path):
+        logger = logger("test.logset.api.file.info.no-delay")
+        log_path = nested_log_path
+        assert not log_path.exists()
+        output = file.info(logger.name, log_path, delay=False, make_parents=True)
+        assert log_path.exists()
+
+        assert isinstance(output, FileHandler)
+        assert output.baseFilename == str(log_path)
+        assert output.level == logging.INFO
+
+        assert logger.level == logging.INFO
 
 
 class TestWarning:
@@ -247,17 +394,46 @@ class TestWarning:
         assert logger.level == logging.INFO
         assert logger.propagate is False
 
-    def test_format(_, logger, prex, log_path):
-        logger = logger("test.logset.api.file.warning.format")
-        output = file.warning(logger.name, log_path, "%(message)s")
+    def test_explicit_format(_, logger, prex, log_path):
+        logger = logger("test.logset.api.file.warning.explicit-format")
+        output = file.warning(logger.name, log_path, "%(asctime)s - %(message)s")
 
         assert isinstance(output, FileHandler)
         assert output.baseFilename == str(log_path)
         assert output.formatter is not prex[1].formatter
-        assert output.formatter._fmt == "%(message)s"
+        assert output.formatter._fmt == "%(asctime)s - %(message)s"
         assert output.level == logging.WARNING
 
         assert logger.handlers == [prex[0], prex[4], output]
+        assert logger.level == logging.INFO
+        assert logger.propagate is False
+
+    def test_inherit_format(_, logger, prex, log_path):
+        logger = logger("test.logset.api.file.warning.inherit-format")
+        output = file.warning(logger.name, log_path)
+
+        assert isinstance(output, FileHandler)
+        assert output.baseFilename == str(log_path)
+        assert output.formatter is prex[1].formatter
+        assert output.level == logging.WARNING
+
+        assert logger.handlers == [prex[0], prex[4], output]
+        assert logger.level == logging.INFO
+        assert logger.propagate is False
+
+    def test_fallback_format(_, base_logger, log_path):
+        logger = base_logger("test.logset.api.file.warning.fallback-format")
+        output = file.warning(
+            logger.name, log_path, fallback_format="%(asctime)s - %(message)s"
+        )
+
+        assert isinstance(output, FileHandler)
+        assert output.baseFilename == str(log_path)
+        assert isinstance(output.formatter, Formatter)
+        assert output.formatter._fmt == "%(asctime)s - %(message)s"
+
+        assert output.level == logging.WARNING
+
         assert logger.level == logging.INFO
         assert logger.propagate is False
 
@@ -286,6 +462,50 @@ class TestWarning:
         assert logger.handlers == [prex[0], prex[4], output]
         assert logger.level == logging.INFO
         assert logger.propagate is True
+
+    def test_make_parents(_, logger, nested_log_path):
+        logger = logger("test.logset.api.file.warning.make-parents")
+        log_path = nested_log_path
+        assert not log_path.parent.exists()
+        output = file.warning(logger.name, log_path, make_parents=True)
+        assert log_path.parent.exists()
+
+        assert isinstance(output, FileHandler)
+        assert output.baseFilename == str(log_path)
+        assert output.level == logging.WARNING
+
+        assert logger.level == logging.INFO
+
+    @raises(FileNotFoundError, "The log file parent directory does not exist")
+    def test_missing_parent(_, logger, nested_log_path):
+        logger = logger("test.logset.api.file.warning.missing-parents")
+        file.warning(logger.name, nested_log_path, make_parents=False)
+
+    def test_delay(_, logger, nested_log_path):
+        logger = logger("test.logset.api.file.warning.delay")
+        log_path = nested_log_path
+        assert not log_path.exists()
+        output = file.warning(logger.name, log_path, delay=True, make_parents=True)
+        assert not log_path.exists()
+
+        assert isinstance(output, FileHandler)
+        assert output.baseFilename == str(log_path)
+        assert output.level == logging.WARNING
+
+        assert logger.level == logging.INFO
+
+    def test_no_delay(_, logger, nested_log_path):
+        logger = logger("test.logset.api.file.warning.no-delay")
+        log_path = nested_log_path
+        assert not log_path.exists()
+        output = file.warning(logger.name, log_path, delay=False, make_parents=True)
+        assert log_path.exists()
+
+        assert isinstance(output, FileHandler)
+        assert output.baseFilename == str(log_path)
+        assert output.level == logging.WARNING
+
+        assert logger.level == logging.INFO
 
 
 class TestError:
@@ -335,17 +555,46 @@ class TestError:
         assert logger.level == logging.INFO
         assert logger.propagate is False
 
-    def test_format(_, logger, prex, log_path):
-        logger = logger("test.logset.api.file.error.format")
-        output = file.error(logger.name, log_path, "%(message)s")
+    def test_explicit_format(_, logger, prex, log_path):
+        logger = logger("test.logset.api.file.error.explicit-format")
+        output = file.error(logger.name, log_path, "%(asctime)s - %(message)s")
 
         assert isinstance(output, FileHandler)
         assert output.baseFilename == str(log_path)
         assert output.formatter is not prex[1].formatter
-        assert output.formatter._fmt == "%(message)s"
+        assert output.formatter._fmt == "%(asctime)s - %(message)s"
         assert output.level == logging.ERROR
 
         assert logger.handlers == [prex[0], prex[4], output]
+        assert logger.level == logging.INFO
+        assert logger.propagate is False
+
+    def test_inherit_format(_, logger, prex, log_path):
+        logger = logger("test.logset.api.file.error.inherit-format")
+        output = file.error(logger.name, log_path)
+
+        assert isinstance(output, FileHandler)
+        assert output.baseFilename == str(log_path)
+        assert output.formatter is prex[1].formatter
+        assert output.level == logging.ERROR
+
+        assert logger.handlers == [prex[0], prex[4], output]
+        assert logger.level == logging.INFO
+        assert logger.propagate is False
+
+    def test_fallback_format(_, base_logger, log_path):
+        logger = base_logger("test.logset.api.file.error.fallback-format")
+        output = file.error(
+            logger.name, log_path, fallback_format="%(asctime)s - %(message)s"
+        )
+
+        assert isinstance(output, FileHandler)
+        assert output.baseFilename == str(log_path)
+        assert isinstance(output.formatter, Formatter)
+        assert output.formatter._fmt == "%(asctime)s - %(message)s"
+
+        assert output.level == logging.ERROR
+
         assert logger.level == logging.INFO
         assert logger.propagate is False
 
@@ -374,6 +623,50 @@ class TestError:
         assert logger.handlers == [prex[0], prex[4], output]
         assert logger.level == logging.INFO
         assert logger.propagate is True
+
+    def test_make_parents(_, logger, nested_log_path):
+        logger = logger("test.logset.api.file.error.make-parents")
+        log_path = nested_log_path
+        assert not log_path.parent.exists()
+        output = file.error(logger.name, log_path, make_parents=True)
+        assert log_path.parent.exists()
+
+        assert isinstance(output, FileHandler)
+        assert output.baseFilename == str(log_path)
+        assert output.level == logging.ERROR
+
+        assert logger.level == logging.INFO
+
+    @raises(FileNotFoundError, "The log file parent directory does not exist")
+    def test_missing_parent(_, logger, nested_log_path):
+        logger = logger("test.logset.api.file.error.missing-parents")
+        file.error(logger.name, nested_log_path, make_parents=False)
+
+    def test_delay(_, logger, nested_log_path):
+        logger = logger("test.logset.api.file.error.delay")
+        log_path = nested_log_path
+        assert not log_path.exists()
+        output = file.error(logger.name, log_path, delay=True, make_parents=True)
+        assert not log_path.exists()
+
+        assert isinstance(output, FileHandler)
+        assert output.baseFilename == str(log_path)
+        assert output.level == logging.ERROR
+
+        assert logger.level == logging.INFO
+
+    def test_no_delay(_, logger, nested_log_path):
+        logger = logger("test.logset.api.file.error.no-delay")
+        log_path = nested_log_path
+        assert not log_path.exists()
+        output = file.error(logger.name, log_path, delay=False, make_parents=True)
+        assert log_path.exists()
+
+        assert isinstance(output, FileHandler)
+        assert output.baseFilename == str(log_path)
+        assert output.level == logging.ERROR
+
+        assert logger.level == logging.INFO
 
 
 class TestCritical:
@@ -425,17 +718,46 @@ class TestCritical:
         assert logger.level == logging.INFO
         assert logger.propagate is False
 
-    def test_format(_, logger, prex, log_path):
-        logger = logger("test.logset.api.file.critical.format")
-        output = file.critical(logger.name, log_path, "%(message)s")
+    def test_explicit_format(_, logger, prex, log_path):
+        logger = logger("test.logset.api.file.critical.explicit-format")
+        output = file.critical(logger.name, log_path, "%(asctime)s - %(message)s")
 
         assert isinstance(output, FileHandler)
         assert output.baseFilename == str(log_path)
         assert output.formatter is not prex[1].formatter
-        assert output.formatter._fmt == "%(message)s"
+        assert output.formatter._fmt == "%(asctime)s - %(message)s"
         assert output.level == logging.CRITICAL
 
         assert logger.handlers == [prex[0], prex[4], output]
+        assert logger.level == logging.INFO
+        assert logger.propagate is False
+
+    def test_inherit_format(_, logger, prex, log_path):
+        logger = logger("test.logset.api.file.critical.inherit-format")
+        output = file.critical(logger.name, log_path)
+
+        assert isinstance(output, FileHandler)
+        assert output.baseFilename == str(log_path)
+        assert output.formatter is prex[1].formatter
+        assert output.level == logging.CRITICAL
+
+        assert logger.handlers == [prex[0], prex[4], output]
+        assert logger.level == logging.INFO
+        assert logger.propagate is False
+
+    def test_fallback_format(_, base_logger, log_path):
+        logger = base_logger("test.logset.api.file.critical.fallback-format")
+        output = file.critical(
+            logger.name, log_path, fallback_format="%(asctime)s - %(message)s"
+        )
+
+        assert isinstance(output, FileHandler)
+        assert output.baseFilename == str(log_path)
+        assert isinstance(output.formatter, Formatter)
+        assert output.formatter._fmt == "%(asctime)s - %(message)s"
+
+        assert output.level == logging.CRITICAL
+
         assert logger.level == logging.INFO
         assert logger.propagate is False
 
@@ -464,3 +786,47 @@ class TestCritical:
         assert logger.handlers == [prex[0], prex[4], output]
         assert logger.level == logging.INFO
         assert logger.propagate is True
+
+    def test_make_parents(_, logger, nested_log_path):
+        logger = logger("test.logset.api.file.critical.make-parents")
+        log_path = nested_log_path
+        assert not log_path.parent.exists()
+        output = file.critical(logger.name, log_path, make_parents=True)
+        assert log_path.parent.exists()
+
+        assert isinstance(output, FileHandler)
+        assert output.baseFilename == str(log_path)
+        assert output.level == logging.CRITICAL
+
+        assert logger.level == logging.INFO
+
+    @raises(FileNotFoundError, "The log file parent directory does not exist")
+    def test_missing_parent(_, logger, nested_log_path):
+        logger = logger("test.logset.api.file.critical.missing-parents")
+        file.critical(logger.name, nested_log_path, make_parents=False)
+
+    def test_delay(_, logger, nested_log_path):
+        logger = logger("test.logset.api.file.critical.delay")
+        log_path = nested_log_path
+        assert not log_path.exists()
+        output = file.critical(logger.name, log_path, delay=True, make_parents=True)
+        assert not log_path.exists()
+
+        assert isinstance(output, FileHandler)
+        assert output.baseFilename == str(log_path)
+        assert output.level == logging.CRITICAL
+
+        assert logger.level == logging.INFO
+
+    def test_no_delay(_, logger, nested_log_path):
+        logger = logger("test.logset.api.file.critical.no-delay")
+        log_path = nested_log_path
+        assert not log_path.exists()
+        output = file.critical(logger.name, log_path, delay=False, make_parents=True)
+        assert log_path.exists()
+
+        assert isinstance(output, FileHandler)
+        assert output.baseFilename == str(log_path)
+        assert output.level == logging.CRITICAL
+
+        assert logger.level == logging.INFO

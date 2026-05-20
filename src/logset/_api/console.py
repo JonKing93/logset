@@ -26,6 +26,7 @@ def debug(
     logger: str | Logger,
     format: str | Formatter | None = None,
     *,
+    fallback_format: str | Formatter = "%(message)s",
     clear_existing: bool = True,
     propagate: bool = False,
 ) -> StreamHandler:
@@ -43,15 +44,17 @@ def debug(
     sys.stderr StreamHandler.
 
     debug(..., format)
-    Optionally specifies the format to use for log messages. The format may either be
-    a %-style logging format string, or a logging.Formatter object. Logging strings are
+    debug(..., format=None, *, fallback_format)
+    Use `format` to specify the format used for log messages. The format may be a
+    %-style logging format string, a logging.Formatter object. Logging strings are
     sufficient for most cases, but we note that advanced users can achieve more
     fine-grained control by using a logging.Formatter object.
 
-    If you do not provide a format and the logger has pre-existing sys.stderr
+    If `format=None` (the default), and the logger has pre-existing sys.stderr
     StreamHandlers, then the format will default to the format of the first such handler
-    that has a formatter. Otherwise, defaults to the logged message, equivalent to the
-    formatting string "%(message)s".
+    that has a formatter. If no such handler is found, the format will be set to the
+    value specified by `fallback_format`. By default, `fallback_format` is set to
+    the logged message, equivalent to the formatting string "%(message)s".
 
     debug(..., *, clear_existing=False)
     debug(..., *, propagate=True)
@@ -66,8 +69,11 @@ def debug(
         logger: The name of a logger or logging.Logger object that should emit messages
             to the console at the DEBUG level.
         format: An optional %-style logging format string, or logging.Formatter object
-            used to set the format of logged messages. Defaults to the logged message,
-            or to the formatter of the first pre-existing sys.stderr handler
+            used to set the format of logged messages. Defaults to the format of the
+            first pre-existing sys.stderr StreamHandler with a formatter, or to
+            fallback_format if no such handler exists.
+        fallback_format: The log format to use when `format` is not specified, and there
+            is no pre-existing sys.stderr StreamHandler with a formatter
         clear_existing: True (default) to remove any pre-existing sys.stderr
             StreamHandlers. False to disable this behavior.
         propagate: True to allow this logger's events to propagate to ancestor loggers.
@@ -76,13 +82,16 @@ def debug(
     Returns:
         StreamHandler: The logger's new DEBUG-level sys.stderr StreamHandler
     """
-    return _console.setup(logging.DEBUG, logger, format, clear_existing, propagate)
+    return _console.setup(
+        logging.DEBUG, logger, format, fallback_format, clear_existing, propagate
+    )
 
 
 def info(
     logger: str | Logger,
     format: str | Formatter | None = None,
     *,
+    fallback_format: str | Formatter = "%(message)s",
     clear_existing: bool = True,
     propagate: bool = False,
 ) -> StreamHandler:
@@ -100,41 +109,54 @@ def info(
     sys.stderr StreamHandler.
 
     info(..., format)
-    Optionally specifies the format to use for log messages. The format may either be
-    a %-style logging format string, or a logging.Formatter object. Logging strings are
+    info(..., format=None, *, fallback_format)
+    Use `format` to specify the format used for log messages. The format may be a
+    %-style logging format string, a logging.Formatter object. Logging strings are
     sufficient for most cases, but we note that advanced users can achieve more
     fine-grained control by using a logging.Formatter object.
 
-    If you do not provide a format and the logger has pre-existing sys.stderr
+    If `format=None` (the default), and the logger has pre-existing sys.stderr
     StreamHandlers, then the format will default to the format of the first such handler
-    that has a formatter. Otherwise, defaults to the logged message, equivalent to the
-    formatting string "%(message)s".
+    that has a formatter. If no such handler is found, the format will be set to the
+    value specified by `fallback_format`. By default, `fallback_format` is set to
+    the logged message, equivalent to the formatting string "%(message)s".
 
+    info(..., *, clear_existing=False)
     info(..., *, propagate=True)
+    Advanced options that can lead to "double-logging" bugs. Set `clear_existing=False`
+    to disable the removal of pre-existing sys.stderr StreamHandlers.
+
     By default, this command sets `logger.propagate=False`, which stops this logger's
-    events from being passed to ancestor loggers. Set propagate=True to disable this
-    behavior. We caution that allowing propagation can result in "double-logging" bugs
-    if ancestor loggers also emit messages to sys.stderr.
+    events from being propagated to ancestor loggers. Set `propagate=True` to allow
+    event propagation.
 
     Args:
         logger: The name of a logger or logging.Logger object that should emit messages
             to the console at the INFO level.
         format: An optional %-style logging format string, or logging.Formatter object
-            used to set the format of logged messages. Defaults to the logged message,
-            or to the formatter of the first pre-existing sys.stderr handler
+            used to set the format of logged messages. Defaults to the format of the
+            first pre-existing sys.stderr StreamHandler with a formatter, or to
+            fallback_format if no such handler exists.
+        fallback_format: The log format to use when `format` is not specified, and there
+            is no pre-existing sys.stderr StreamHandler with a formatter
+        clear_existing: True (default) to remove any pre-existing sys.stderr
+            StreamHandlers. False to disable this behavior.
         propagate: True to allow this logger's events to propagate to ancestor loggers.
-            False (default) to prevent propagation
+            False (default) to prevent propagation.
 
     Returns:
         StreamHandler: The logger's new INFO-level sys.stderr StreamHandler
     """
-    return _console.setup(logging.INFO, logger, format, clear_existing, propagate)
+    return _console.setup(
+        logging.INFO, logger, format, fallback_format, clear_existing, propagate
+    )
 
 
 def warning(
     logger: str | Logger,
     format: str | Formatter | None = None,
     *,
+    fallback_format: str | Formatter = "%(message)s",
     clear_existing: bool = True,
     propagate: bool = False,
 ) -> StreamHandler:
@@ -152,41 +174,54 @@ def warning(
     sys.stderr StreamHandler.
 
     warning(..., format)
-    Optionally specifies the format to use for log messages. The format may either be
-    a %-style logging format string, or a logging.Formatter object. Logging strings are
+    warning(..., format=None, *, fallback_format)
+    Use `format` to specify the format used for log messages. The format may be a
+    %-style logging format string, a logging.Formatter object. Logging strings are
     sufficient for most cases, but we note that advanced users can achieve more
     fine-grained control by using a logging.Formatter object.
 
-    If you do not provide a format and the logger has pre-existing sys.stderr
+    If `format=None` (the default), and the logger has pre-existing sys.stderr
     StreamHandlers, then the format will default to the format of the first such handler
-    that has a formatter. Otherwise, defaults to the logged message, equivalent to the
-    formatting string "%(message)s".
+    that has a formatter. If no such handler is found, the format will be set to the
+    value specified by `fallback_format`. By default, `fallback_format` is set to
+    the logged message, equivalent to the formatting string "%(message)s".
 
+    warning(..., *, clear_existing=False)
     warning(..., *, propagate=True)
+    Advanced options that can lead to "double-logging" bugs. Set `clear_existing=False`
+    to disable the removal of pre-existing sys.stderr StreamHandlers.
+
     By default, this command sets `logger.propagate=False`, which stops this logger's
-    events from being passed to ancestor loggers. Set propagate=True to disable this
-    behavior. We caution that allowing propagation can result in "double-logging" bugs
-    if ancestor loggers also emit messages to sys.stderr.
+    events from being propagated to ancestor loggers. Set `propagate=True` to allow
+    event propagation.
 
     Args:
         logger: The name of a logger or logging.Logger object that should emit messages
             to the console at the WARNING level.
         format: An optional %-style logging format string, or logging.Formatter object
-            used to set the format of logged messages. Defaults to the logged message,
-            or to the formatter of the first pre-existing sys.stderr handler
+            used to set the format of logged messages. Defaults to the format of the
+            first pre-existing sys.stderr StreamHandler with a formatter, or to
+            fallback_format if no such handler exists.
+        fallback_format: The log format to use when `format` is not specified, and there
+            is no pre-existing sys.stderr StreamHandler with a formatter
+        clear_existing: True (default) to remove any pre-existing sys.stderr
+            StreamHandlers. False to disable this behavior.
         propagate: True to allow this logger's events to propagate to ancestor loggers.
-            False (default) to prevent propagation
+            False (default) to prevent propagation.
 
     Returns:
         StreamHandler: The logger's new WARNING-level sys.stderr StreamHandler
     """
-    return _console.setup(logging.WARNING, logger, format, clear_existing, propagate)
+    return _console.setup(
+        logging.WARNING, logger, format, fallback_format, clear_existing, propagate
+    )
 
 
 def error(
     logger: str | Logger,
     format: str | Formatter | None = None,
     *,
+    fallback_format: str | Formatter = "%(message)s",
     clear_existing: bool = True,
     propagate: bool = False,
 ) -> StreamHandler:
@@ -204,41 +239,54 @@ def error(
     sys.stderr StreamHandler.
 
     error(..., format)
-    Optionally specifies the format to use for log messages. The format may either be
-    a %-style logging format string, or a logging.Formatter object. Logging strings are
+    error(..., format=None, *, fallback_format)
+    Use `format` to specify the format used for log messages. The format may be a
+    %-style logging format string, a logging.Formatter object. Logging strings are
     sufficient for most cases, but we note that advanced users can achieve more
     fine-grained control by using a logging.Formatter object.
 
-    If you do not provide a format and the logger has pre-existing sys.stderr
+    If `format=None` (the default), and the logger has pre-existing sys.stderr
     StreamHandlers, then the format will default to the format of the first such handler
-    that has a formatter. Otherwise, defaults to the logged message, equivalent to the
-    formatting string "%(message)s".
+    that has a formatter. If no such handler is found, the format will be set to the
+    value specified by `fallback_format`. By default, `fallback_format` is set to
+    the logged message, equivalent to the formatting string "%(message)s".
 
+    error(..., *, clear_existing=False)
     error(..., *, propagate=True)
+    Advanced options that can lead to "double-logging" bugs. Set `clear_existing=False`
+    to disable the removal of pre-existing sys.stderr StreamHandlers.
+
     By default, this command sets `logger.propagate=False`, which stops this logger's
-    events from being passed to ancestor loggers. Set propagate=True to disable this
-    behavior. We caution that allowing propagation can result in "double-logging" bugs
-    if ancestor loggers also emit messages to sys.stderr.
+    events from being propagated to ancestor loggers. Set `propagate=True` to allow
+    event propagation.
 
     Args:
         logger: The name of a logger or logging.Logger object that should emit messages
             to the console at the ERROR level.
         format: An optional %-style logging format string, or logging.Formatter object
-            used to set the format of logged messages. Defaults to the logged message,
-            or to the formatter of the first pre-existing sys.stderr handler
+            used to set the format of logged messages. Defaults to the format of the
+            first pre-existing sys.stderr StreamHandler with a formatter, or to
+            fallback_format if no such handler exists.
+        fallback_format: The log format to use when `format` is not specified, and there
+            is no pre-existing sys.stderr StreamHandler with a formatter
+        clear_existing: True (default) to remove any pre-existing sys.stderr
+            StreamHandlers. False to disable this behavior.
         propagate: True to allow this logger's events to propagate to ancestor loggers.
-            False (default) to prevent propagation
+            False (default) to prevent propagation.
 
     Returns:
         StreamHandler: The logger's new ERROR-level sys.stderr StreamHandler
     """
-    return _console.setup(logging.ERROR, logger, format, clear_existing, propagate)
+    return _console.setup(
+        logging.ERROR, logger, format, fallback_format, clear_existing, propagate
+    )
 
 
 def critical(
     logger: str | Logger,
     format: str | Formatter | None = None,
     *,
+    fallback_format: str | Formatter = "%(message)s",
     clear_existing: bool = True,
     propagate: bool = False,
 ) -> StreamHandler:
@@ -256,32 +304,44 @@ def critical(
     sys.stderr StreamHandler.
 
     critical(..., format)
-    Optionally specifies the format to use for log messages. The format may either be
-    a %-style logging format string, or a logging.Formatter object. Logging strings are
+    critical(..., format=None, *, fallback_format)
+    Use `format` to specify the format used for log messages. The format may be a
+    %-style logging format string, a logging.Formatter object. Logging strings are
     sufficient for most cases, but we note that advanced users can achieve more
     fine-grained control by using a logging.Formatter object.
 
-    If you do not provide a format and the logger has pre-existing sys.stderr
+    If `format=None` (the default), and the logger has pre-existing sys.stderr
     StreamHandlers, then the format will default to the format of the first such handler
-    that has a formatter. Otherwise, defaults to the logged message, equivalent to the
-    formatting string "%(message)s".
+    that has a formatter. If no such handler is found, the format will be set to the
+    value specified by `fallback_format`. By default, `fallback_format` is set to
+    the logged message, equivalent to the formatting string "%(message)s".
 
+    critical(..., *, clear_existing=False)
     critical(..., *, propagate=True)
+    Advanced options that can lead to "double-logging" bugs. Set `clear_existing=False`
+    to disable the removal of pre-existing sys.stderr StreamHandlers.
+
     By default, this command sets `logger.propagate=False`, which stops this logger's
-    events from being passed to ancestor loggers. Set propagate=True to disable this
-    behavior. We caution that allowing propagation can result in "double-logging" bugs
-    if ancestor loggers also emit messages to sys.stderr.
+    events from being propagated to ancestor loggers. Set `propagate=True` to allow
+    event propagation.
 
     Args:
         logger: The name of a logger or logging.Logger object that should emit messages
             to the console at the CRITICAL level.
         format: An optional %-style logging format string, or logging.Formatter object
-            used to set the format of logged messages. Defaults to the logged message,
-            or to the formatter of the first pre-existing sys.stderr handler
+            used to set the format of logged messages. Defaults to the format of the
+            first pre-existing sys.stderr StreamHandler with a formatter, or to
+            fallback_format if no such handler exists.
+        fallback_format: The log format to use when `format` is not specified, and there
+            is no pre-existing sys.stderr StreamHandler with a formatter
+        clear_existing: True (default) to remove any pre-existing sys.stderr
+            StreamHandlers. False to disable this behavior.
         propagate: True to allow this logger's events to propagate to ancestor loggers.
-            False (default) to prevent propagation
+            False (default) to prevent propagation.
 
     Returns:
         StreamHandler: The logger's new CRITICAL-level sys.stderr StreamHandler
     """
-    return _console.setup(logging.CRITICAL, logger, format, clear_existing, propagate)
+    return _console.setup(
+        logging.CRITICAL, logger, format, fallback_format, clear_existing, propagate
+    )

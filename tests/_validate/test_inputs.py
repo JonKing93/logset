@@ -27,29 +27,36 @@ class TestClearExisting:
         _validate.clear_existing(fails_bool)
 
 
-class TestFormat:
-    def test_none(_):
-        output = _validate.format(None)
-        assert output is None
+class TestDelay:
+    def test_valid(_):
+        output = _validate.delay(True)
+        assert output is True
 
+    @raises(TypeError, "Could not convert `delay` to bool")
+    def test_invalid(_, fails_bool):
+        _validate.delay(fails_bool)
+
+
+class TestFormat:
     def test_formatter(_):
         formatter = Formatter("%(asctime)s")
-        output = _validate.format(formatter)
+        output = _validate.format(formatter, "test format")
         assert output is formatter
 
-    @raises(ValueError, "Could not convert `format` string to logging.Formatter")
+    @raises(ValueError, "Could not convert `test format` string to logging.Formatter")
     def test_string_invalid(_):
-        _validate.format("%(a")
+        _validate.format("%(a", "test format")
 
     def test_string_valid(_):
         input = "%(asctime)s - %(message)s"
-        output = _validate.format(input)
+        output = _validate.format(input, "test format")
         assert isinstance(output, Formatter)
         assert output._fmt == input
 
-    @raises(TypeError, "`format` must be a string or logging.Formatter object")
-    def test_invalid_type(_):
-        _validate.format(5)
+    @raises(TypeError, "`test format` must be a string or logging.Formatter object")
+    @pytest.mark.parametrize("input", (5, None))
+    def test_invalid_type(_, input):
+        _validate.format(input, "test format")
 
 
 class TestLogger:
@@ -66,6 +73,16 @@ class TestLogger:
     @raises(TypeError, "`logger` must be a string or logging.Logger object")
     def test_invalid(_):
         _validate.logger(5)
+
+
+class TestMakeParents:
+    def test_valid(_):
+        output = _validate.make_parents(True)
+        assert output is True
+
+    @raises(TypeError, "Could not convert `make_parents` to bool")
+    def test_invalid(_, fails_bool):
+        _validate.make_parents(fails_bool)
 
 
 class TestPath:
